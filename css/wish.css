@@ -12,3 +12,20 @@
 .dbub{padding-right:40px}
 .dclose{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--ink);font:700 20px/1 system-ui,sans-serif;cursor:pointer;opacity:.75}
 .dclose:hover,.dclose:focus-visible{opacity:1;background:var(--chip)}
+/* picture frames */
+#shelves .frame{cursor:pointer;transition:transform .2s}
+#shelves .frame:hover{transform:translateY(-3px) rotate(-1deg)}
+.fgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:10px}
+.fcard{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px 6px;cursor:pointer;color:var(--ink);font:700 14px/1.2 inherit;text-align:center}
+.fcard svg{max-width:100%;height:auto;margin:0}
+.fcard.fnew{border-style:dashed}
+.fprev{display:flex;justify-content:center;padding:8px 0 4px}
+.fprev svg{width:min(220px,70vw);height:auto;margin:0}
+.flab{margin:14px 0 6px;font-weight:800;color:var(--soft)}
+.fscenes{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.fsc{flex:none;width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px solid transparent;border-radius:12px;padding:6px 4px;cursor:pointer;color:var(--ink);font:700 12px/1.15 inherit;text-align:center;scroll-snap-align:start}
+.fsc svg{width:80px;height:auto;margin:0}
+.fsc[aria-pressed=true]{border-color:var(--ochre);background:var(--chip)}
+.fphoto .fpi{width:80px;height:64px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:6px;font-size:28px;color:var(--soft)}
+.fstyles{display:flex;flex-wrap:wrap;gap:6px}
+.fstyles i{display:inline-block;width:14px;height:14px;border-radius:3px;border:2px solid;margin-right:6px;vertical-align:-2px}
