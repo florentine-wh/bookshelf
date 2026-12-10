@@ -38,3 +38,16 @@
 .amzgo .btn{text-decoration:none}
 .amzc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--soft);font-size:14px;width:100%}
 .amzc select{max-width:100%;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--chip)}
+/* zoom control */
+.zoomctl{display:flex;align-items:center;gap:2px;width:max-content;margin:0 0 8px auto;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px}
+.zoomctl button{width:40px;height:36px;border:0;border-radius:999px;background:none;color:var(--ink);font:800 20px/1 system-ui,sans-serif;cursor:pointer}
+.zoomctl button:active{background:var(--card2)}
+.zoomctl span{min-width:48px;text-align:center;font-weight:800;font-size:14px;color:var(--soft)}
+#shelves{transition:none;will-change:auto}
+/* book cover in details */
+.dcover{float:right;margin:0 0 10px 14px;width:96px;min-height:60px}
+.dcover .face{width:96px;pointer-events:none}
+.dcover img{display:block;width:96px;height:auto;border-radius:3px 6px 6px 3px;box-shadow:0 6px 16px #0008,inset 0 0 0 1px #0003}
+@media(max-width:420px){.dcover{width:84px}.dcover img,.dcover .face{width:84px}}
+.fpm{margin-top:8px}
+html,body{overflow-x:clip;max-width:100%}
