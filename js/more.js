@@ -19,6 +19,15 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href*="//www.a
 {const r0=render;render=function(){r0();document.querySelectorAll('#shelves .tag:not(.v):not(.bend)').forEach(t=>{t.outerHTML=bookend(t.textContent)})}}
 {const s0=syncForm;const fix=()=>{const m=document.querySelector('#kmode [aria-pressed=true]');const mode=m?m.dataset.m:'lib';let g=$('#kgo');if(!g){g=document.createElement('div');g.className='amzgo';g.id='kgo';$('#ksteps').before(g)}g.innerHTML=amzLinks(mode);const li=$('#ksteps li');if(li)li.innerHTML=mode==='wish'?'Open your <b>wish list</b> with the button above and scroll to the bottom so every book loads.':'Open <b>Your books</b> or your <b>Kindle Unlimited</b> borrows with the buttons above, and scroll until everything has loaded.'};
  syncForm=function(){s0();fix();$('#kmode').addEventListener('click',fix)};$('#sync').onclick=syncForm}
+/* spread the picture frames over the whole bookcase, leaning a little towards the lower shelves */
+function framesSync(){framesSeed();const rest=DEC.filter(d=>!(typeof d==='string'&&/id="hlsky"|id="absky"|class="dec frame"/.test(d)));
+ const fr=state.frames.map(f=>frameSVG(f));if(state.frames.length<framesEarned())fr.push(frameSVG(EMPTYF));
+ const n=rest.length+fr.length,F=fr.length;let sdl=0;try{sdl=SEASONS[curSeason()].dec.length}catch(e){}
+ const rank=[...Array(n).keys()].sort((a,b)=>hash('d'+(a+sdl))-hash('d'+(b+sdl)));
+ const k=Math.min(n+sdl,Math.max(sdl+2,Math.floor(shelfBooks()/12)));const kd=Math.max(F,Math.min(n,k-sdl));
+ const pos=[];for(let i=0;i<F;i++){let r=Math.min(kd-1,Math.floor((i+.65)*kd/F));while(pos.includes(r))r=(r+1)%kd;pos.push(r)}
+ const out=new Array(n);pos.forEach((r,i)=>out[rank[r]]=fr[i]);let j=0;for(let i=0;i<n;i++)if(out[i]===undefined)out[i]=rest[j++];DEC.length=0;DEC.push(...out)}
+framesSync();
 render();
 /* ---- more painted scenes for picture frames ---- */
 Object.assign(SCENES,{
