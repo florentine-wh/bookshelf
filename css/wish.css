@@ -29,3 +29,12 @@
 .fphoto .fpi{width:80px;height:64px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:6px;font-size:28px;color:var(--soft)}
 .fstyles{display:flex;flex-wrap:wrap;gap:6px}
 .fstyles i{display:inline-block;width:14px;height:14px;border-radius:3px;border:2px solid;margin-right:6px;vertical-align:-2px}
+/* letter bookends */
+.tag.bend{background:none;box-shadow:none;padding:0;margin:0 6px 0 4px;transform:none;border-radius:0;align-self:flex-end;line-height:0;filter:drop-shadow(0 3px 2px #0006)}
+.tag.bend::before{display:none}
+.tag.bend svg{display:block}
+/* amazon links in the sync sheet */
+.amzgo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.amzgo .btn{text-decoration:none}
+.amzc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--soft);font-size:14px;width:100%}
+.amzc select{max-width:100%;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--chip)}
