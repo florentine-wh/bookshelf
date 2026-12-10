@@ -6,8 +6,8 @@ let state=JSON.parse($('#lib').textContent);
 try{const ls=JSON.parse(localStorage.getItem(SKEY)||'null');if(ls&&ls.rev>state.rev)state=ls}catch(e){}
 const VIBES=['Romance','Hockey & sports','Small town & cosy','Fantasy & paranormal','Dark & mafia','Billionaires & bosses','Cowboys & ranch','Other'];
 const SRC={ku:'Kindle Unlimited',buy:'Bought',other:'Gift, library or other'};
-const ST={read:'Read',loan:'To read',toread:'To read',reading:'Reading now'};
-const ui={s:'all',sort:'author',q:'',v:'',src:''};
+const ST={read:'Read',loan:'To read',toread:'To read',reading:'Reading now',want:'Wishlist'};
+const ui={s:'all',sort:'author',q:'',v:'',src:'',fm:''};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const isUnread=b=>b.st==='loan'||b.st==='toread';
 const sur=a=>{const w=a.trim().split(/\s+/);return (w[w.length-1]||'').replace(/[^\w]/g,'')};
