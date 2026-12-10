@@ -81,22 +81,28 @@ function illustrate(src){return new Promise((res,rej)=>{const im=new Image();im.
  $('.fscenes').addEventListener('click',()=>setTimeout(redraw,0));
  $('#fphoto').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;$('#fmsg').textContent='Painting your photo to match the shelf…';try{const raw=await shrinkPhoto(file);let ill=raw;try{ill=await illustrate(raw)}catch(err){}Object.assign(fdraft,{raw,ill,pm:'ill',ph:ill,sc:'photo'});$('#fmsg').textContent='';redraw()}catch(err){$('#fmsg').textContent="That photo couldn't be opened. Try another one."}}}}
 function framesSave(){if(!fdraft)return;const f={id:fdraft.id,sc:fdraft.sc,st:fdraft.st,cap:(fdraft.cap||'').trim().slice(0,18)};if(f.sc==='photo'){f.ph=fdraft.ph;if(fdraft.raw)f.raw=fdraft.raw;if(fdraft.ill)f.ill=fdraft.ill;f.pm=fdraft.pm||'photo'}const i=state.frames.findIndex(x=>x.id===f.id);if(i>=0)state.frames[i]=f;else state.frames.push(f);fdraft=null;framesSync();persist();framesList()}
-/* ---- zoom the shelves in and out: pinch, or the - and + buttons ---- */
+/* ---- zoom the shelves in and out: pinch, or the - and + buttons. Moves are animated with a cheap scale; the shelves re-flow once at the end ---- */
 {const ZK='shelf-zoom',MIN=.4,MAX=1.3;let Z=1;try{Z=Math.min(MAX,Math.max(MIN,+localStorage.getItem(ZK)||1))}catch(e){}
- const sh=$('#shelves'),cs=$('.case');let zt;
- const lbl=()=>{const l=$('#zlbl');if(l)l.textContent=Math.round(Z*100)+'%'};
- const setZ=(z,anchorY)=>{z=Math.min(MAX,Math.max(MIN,Math.round(z*20)/20));if(z===Z&&!anchorY)return;let el=null,top=0;if(anchorY!=null){el=document.elementFromPoint(innerWidth/2,anchorY);el=el&&el.closest('.cell,.bk,.tag');if(el)top=el.getBoundingClientRect().top}
-  Z=z;sh.style.zoom=Z;lbl();if(el){const nt=el.getBoundingClientRect().top;scrollBy(0,nt-top)}try{localStorage.setItem(ZK,Z)}catch(e){}clearTimeout(zt);zt=setTimeout(()=>{fit();ivy()},120)};
+ const sh=$('#shelves'),cs=$('.case');let T=Z,ct=0,raf=0,pend=1;
+ const clamp=z=>Math.min(MAX,Math.max(MIN,z));
+ const lbl=z=>{const l=$('#zlbl');if(l)l.textContent=Math.round(z*100)+'%'};
+ const origin=y=>{sh.style.transformOrigin=`50% ${y-sh.getBoundingClientRect().top}px`};
+ const preview=(s,anim)=>{pend=s;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;sh.style.transition=anim?'transform .18s ease-out':'none';sh.style.transform=pend===1?'':`scale(${pend})`})};
+ const commit=anchorY=>{const z=Math.round(clamp(T)*100)/100;cancelAnimationFrame(raf);raf=0;if(z===Z){sh.style.transition='none';sh.style.transform='';return}
+  let el=document.elementFromPoint(innerWidth/2,anchorY);el=el&&el.closest('.cell,.bk,.tag');sh.style.transition='none';sh.style.transform='';const top=el?el.getBoundingClientRect().top:0;
+  Z=z;sh.style.zoom=Z;if(el)scrollBy(0,el.getBoundingClientRect().top-top);
+  sh.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});try{localStorage.setItem(ZK,Z)}catch(e){}setTimeout(ivy,60)};
  sh.style.zoom=Z;
- cs.insertAdjacentHTML('beforebegin',`<div class="zoomctl" role="group" aria-label="Shelf size"><button type="button" id="zout" aria-label="Smaller shelves, see more">−</button><span id="zlbl"></span><button type="button" id="zin" aria-label="Bigger books">+</button></div>`);lbl();
- $('#zout').onclick=()=>setZ(Z-.1,innerHeight/2);$('#zin').onclick=()=>setZ(Z+.1,innerHeight/2);
+ cs.insertAdjacentHTML('beforebegin',`<div class="zoomctl" role="group" aria-label="Shelf size"><button type="button" id="zout" aria-label="Smaller shelves, see more">−</button><span id="zlbl"></span><button type="button" id="zin" aria-label="Bigger books">+</button></div>`);lbl(Z);
+ const step=d=>{T=clamp(Math.round((T+d)*10)/10);lbl(T);origin(innerHeight/2);preview(T/Z,true);clearTimeout(ct);ct=setTimeout(()=>commit(innerHeight/2),260)};
+ $('#zout').onclick=()=>step(-.1);$('#zin').onclick=()=>step(.1);
  let p0=0,z0=1,mid=0,pinch=false;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- cs.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=true;p0=dist(e.touches);z0=Z;mid=(e.touches[0].clientY+e.touches[1].clientY)/2;sh.style.transformOrigin=`50% ${mid-sh.getBoundingClientRect().top}px`}},{passive:true});
- cs.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();const s=Math.min(MAX/z0,Math.max(MIN/z0,dist(e.touches)/p0));sh.style.transform=`scale(${s})`;sh.dataset.s=s}},{passive:false});
- const end=()=>{if(!pinch)return;pinch=false;const s=+(sh.dataset.s||1);sh.style.transform='';delete sh.dataset.s;setZ(z0*s,mid)};
+ cs.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=true;clearTimeout(ct);p0=dist(e.touches)||1;z0=T=Z;mid=(e.touches[0].clientY+e.touches[1].clientY)/2;origin(mid)}},{passive:true});
+ cs.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();T=clamp(z0*dist(e.touches)/p0);lbl(T);preview(T/Z,false)}},{passive:false});
+ const end=()=>{if(!pinch)return;pinch=false;commit(mid)};
  cs.addEventListener('touchend',e=>{if(e.touches.length<2)end()});cs.addEventListener('touchcancel',end);
  for(const ev of ['gesturestart','gesturechange','gestureend'])cs.addEventListener(ev,e=>e.preventDefault(),{passive:false});
- cs.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(Z*(1-e.deltaY*.01),e.clientY)}},{passive:false})}
+ cs.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(!ct)origin(e.clientY);T=clamp(T*(1-e.deltaY*.01));lbl(T);preview(T/Z,false);clearTimeout(ct);const y=e.clientY;ct=setTimeout(()=>{ct=0;commit(y)},200)},{passive:false})}
 /* ---- real book covers in the book details ---- */
 const coverMem={};
 async function findCover(b){if(b.cv)return b.cv==='-'?null:b.cv;if(coverMem[b.id]!==undefined)return coverMem[b.id];let url=null,ok=false;
