@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Florentine's Bookshelf</title><meta name="theme-color" content="#1b1611"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Florentine's Bookshelf">
+<link rel="manifest" href="florentine.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+
+<meta data-k name="claude:viewport-fit-sides" content="cover">
+<link data-k rel="preconnect" href="https://fonts.googleapis.com">
+<link data-k href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/wish.css">
+<div id="app" data-k>
+<header class="band">
+ <svg class="sprig" viewBox="0 0 46 58" aria-hidden="true"><path d="M23 56C22 40 24 22 30 4" stroke="#a3ad86" stroke-width="2" fill="none"/><path d="M24 40c-8-2-14 0-16 6 8 2 13-1 16-6zM25 28c8-4 14-2 16 3-7 3-12 1-16-3zM27 16c-6-4-12-4-14 0 6 3 10 3 14 0z" fill="#a3ad86"/><path d="M30 4c4-2 7 0 6 4-4 1-6-1-6-4z" fill="#c99b49"/></svg><div><h1 id="title">My Bookshelf</h1><p class="counts" id="counts"></p></div>
+</header>
+<section class="now band" aria-label="My reading"><div class="wgrid"><div class="bed" id="now"></div><div class="wside"><button class="tile" id="goal" type="button" aria-label="Yearly reading goal"></button><div class="tile" id="next"></div></div></div></section>
+<div class="tools band toolsrow">
+  <div class="seg" id="stat" role="group" aria-label="Show"><button data-s="all" aria-pressed="true">All</button><button data-s="read">Read</button><button data-s="unread">To read</button><button data-s="reading">Reading</button><button data-s="want">Wishlist</button></div>
+  <label><span hidden>Sort by</span><select id="sort" aria-label="Sort by"><option value="author">By author</option><option value="title">By title</option><option value="series">By series</option><option value="vibe">By vibe</option><option value="recent">Recently added</option></select></label>
+  <input id="q" type="search" placeholder="Find a book" aria-label="Search books">
+  <button class="btn" id="sync" type="button">Sync from Amazon</button>
+  <button class="btn pri" id="add">+ Add a book</button>
+</div>
+<nav class="vibes band" id="vibes" aria-label="Filter"></nav>
+<div class="band"><div class="case">
+ <div class="vine"><svg id="lights" viewBox="0 0 1000 80"></svg></div><div class="ivy" id="ivy"></div><button class="cabinet" id="cabinet" type="button" aria-label="Open our whisky cabinet"></button><button class="dragon" id="dragon" type="button" aria-label="Wake the dragon"></button><div class="dbub" id="dbub" role="status" hidden></div>
+ <div class="shelves" id="shelves"></div>
+</div></div>
+<div class="foot band"><span>Ribbon = still to read · tilted = reading now · <span class="legend"><i class="dot"></i> bought</span> · gold edges = paper copy · the ivy grows a leaf for every day you read, a flower for every book you finish · tap the dragon, or the decanter for the whisky cabinet</span><span class="bktools"><span id="bkinfo"></span> <button class="lnk" id="bkup" type="button">Save a backup</button> · <button class="lnk" id="rest" type="button">Restore</button> · <button class="lnk" id="nm" type="button">Name</button></span><span class="seasonpick"><label for="season">Season</label> <select id="season"><option value="auto">Automatic</option><option value="christmas">Christmas</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option></select> <span id="save"></span></span></div>
+<button class="fab" id="fab">+ Log a book</button><div class="cowbar" id="cowbar" hidden><span>Reading <b id="cowleft">30:00</b></span><button class="btn" id="cowscene" type="button">Scene</button><button class="btn" id="cowopen" type="button">Done</button></div>
+<div class="amb" id="amb" hidden><canvas id="ambcv" aria-hidden="true"></canvas><div class="ambui"><p class="ambbook" id="ambbook"></p><div class="ambtime" id="ambtime">0:00</div><p class="ambsub" id="ambsub"></p><p class="ambmood" id="ambmood"></p><div class="ambctl"><button class="btn" id="ambsnd" type="button" aria-pressed="true">Music on</button><input type="range" id="ambvol" min="0" max="1" step="0.05" aria-label="Music volume"><button class="btn" id="ambhide" type="button">Back to shelf</button><button class="btn pri" id="ambdone" type="button">I'm done reading</button></div></div></div>
+<datalist id="authors"></datalist><datalist id="series"></datalist>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+</div>
+<script data-k type="application/json" id="lib">{"rev": 0, "books": [], "owner": "Florentine"}</script>
+<script>window.SHELF={"skey": "shelf-f", "cabinet": true}</script>
+<script src="js/core.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/shelf-look.js"></script>
+<script src="js/decor-more.js"></script>
+<script src="js/dragon.js"></script>
+<script src="js/seasons.js"></script>
+<script src="js/whisky.js"></script>
+<script src="js/cow.js"></script>
+<script src="js/ambient.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/app.js"></script>
+
+
+</body></html>
