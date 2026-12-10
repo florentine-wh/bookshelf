@@ -90,18 +90,21 @@ function illustrate(src){return new Promise((res,rej)=>{const im=new Image();im.
  $('.fscenes').addEventListener('click',()=>setTimeout(redraw,0));
  $('#fphoto').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;$('#fmsg').textContent='Painting your photo to match the shelf…';try{const raw=await shrinkPhoto(file);let ill=raw;try{ill=await illustrate(raw)}catch(err){}Object.assign(fdraft,{raw,ill,pm:'ill',ph:ill,sc:'photo'});$('#fmsg').textContent='';redraw()}catch(err){$('#fmsg').textContent="That photo couldn't be opened. Try another one."}}}}
 function framesSave(){if(!fdraft)return;const f={id:fdraft.id,sc:fdraft.sc,st:fdraft.st,cap:(fdraft.cap||'').trim().slice(0,18)};if(f.sc==='photo'){f.ph=fdraft.ph;if(fdraft.raw)f.raw=fdraft.raw;if(fdraft.ill)f.ill=fdraft.ill;f.pm=fdraft.pm||'photo'}const i=state.frames.findIndex(x=>x.id===f.id);if(i>=0)state.frames[i]=f;else state.frames.push(f);fdraft=null;framesSync();persist();framesList()}
-/* ---- zoom the shelves in and out: pinch, or the - and + buttons. Moves are animated with a cheap scale; the shelves re-flow once at the end ---- */
+/* ---- zoom the shelves in and out: pinch, or the - and + buttons. The shelves are laid out wider or narrower and scaled to fit, so books keep their shape ---- */
 {const ZK='shelf-zoom',MIN=.4,MAX=1.3;let Z=1;try{Z=Math.min(MAX,Math.max(MIN,+localStorage.getItem(ZK)||1))}catch(e){}
  const sh=$('#shelves'),cs=$('.case');let T=Z,ct=0,raf=0,pend=1;
  const clamp=z=>Math.min(MAX,Math.max(MIN,z));
  const lbl=z=>{const l=$('#zlbl');if(l)l.textContent=Math.round(z*100)+'%'};
- const origin=y=>{sh.style.transformOrigin=`50% ${y-sh.getBoundingClientRect().top}px`};
- const preview=(s,anim)=>{pend=s;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;sh.style.transition=anim?'transform .18s ease-out':'none';sh.style.transform=pend===1?'':`scale(${pend})`})};
- const commit=anchorY=>{const z=Math.round(clamp(T)*100)/100;cancelAnimationFrame(raf);raf=0;if(z===Z){sh.style.transition='none';sh.style.transform='';return}
-  let el=document.elementFromPoint(innerWidth/2,anchorY);el=el&&el.closest('.cell,.bk,.tag');sh.style.transition='none';sh.style.transform='';const top=el?el.getBoundingClientRect().top:0;
-  Z=z;sh.style.zoom=Z;if(el)scrollBy(0,el.getBoundingClientRect().top-top);
-  sh.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});try{localStorage.setItem(ZK,Z)}catch(e){}setTimeout(ivy,60)};
- sh.style.zoom=Z;
+ const fitH=()=>{sh.style.marginBottom=Z===1?'':((Z-1)*sh.offsetHeight)+'px'};
+ const apply=()=>{sh.style.zoom='';if(Z===1){sh.style.width='';sh.style.transform='';sh.style.transformOrigin=''}else{sh.style.width=`calc(100% / ${Z})`;sh.style.transformOrigin='0 0';sh.style.transform=`scale(${Z})`}fitH()};
+ try{new ResizeObserver(fitH).observe(sh)}catch(e){}
+ const origin=y=>{cs.style.transformOrigin=`50% ${y-cs.getBoundingClientRect().top}px`};
+ const preview=(s,anim)=>{pend=s;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;cs.style.transition=anim?'transform .18s ease-out':'none';cs.style.transform=pend===1?'':`scale(${pend})`})};
+ const commit=anchorY=>{const z=Math.round(clamp(T)*100)/100;cancelAnimationFrame(raf);raf=0;cs.style.transition='none';
+  let el=document.elementFromPoint(innerWidth/2,anchorY);el=el&&el.closest('.cell,.bk,.tag');cs.style.transform='';if(z===Z)return;const top=el?el.getBoundingClientRect().top:0;
+  Z=z;apply();if(el)scrollBy(0,el.getBoundingClientRect().top-top);
+  sh.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});try{localStorage.setItem(ZK,Z)}catch(e){}setTimeout(()=>{fit();ivy()},60)};
+ apply();
  cs.insertAdjacentHTML('beforebegin',`<div class="zoomctl" role="group" aria-label="Shelf size"><button type="button" id="zout" aria-label="Smaller shelves, see more">−</button><span id="zlbl"></span><button type="button" id="zin" aria-label="Bigger books">+</button></div>`);lbl(Z);
  const step=d=>{T=clamp(Math.round((T+d)*10)/10);lbl(T);origin(innerHeight/2);preview(T/Z,true);clearTimeout(ct);ct=setTimeout(()=>commit(innerHeight/2),260)};
  $('#zout').onclick=()=>step(-.1);$('#zin').onclick=()=>step(.1);
@@ -114,11 +117,25 @@ function framesSave(){if(!fdraft)return;const f={id:fdraft.id,sc:fdraft.sc,st:fd
  cs.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(!ct)origin(e.clientY);T=clamp(T*(1-e.deltaY*.01));lbl(T);preview(T/Z,false);clearTimeout(ct);const y=e.clientY;ct=setTimeout(()=>{ct=0;commit(y)},200)},{passive:false})}
 /* ---- real book covers in the book details ---- */
 const coverMem={};
-async function findCover(b){if(b.cv)return b.cv==='-'?null:b.cv;if(coverMem[b.id]!==undefined)return coverMem[b.id];let url=null,ok=false;
- try{const q=b.ib?'isbn:'+b.ib:'intitle:'+encodeURIComponent(b.t)+'+inauthor:'+encodeURIComponent(sur(b.a));const j=await fetch('https://www.googleapis.com/books/v1/volumes?q='+q+'&maxResults=5&printType=books').then(r=>r.json());ok=true;
-  const it=(j.items||[]).map(i=>i.volumeInfo||{}).find(v=>v.imageLinks&&(v.authors||[]).some(a=>sur(a).toLowerCase()===sur(b.a).toLowerCase()));if(it)url=(it.imageLinks.thumbnail||it.imageLinks.smallThumbnail).replace(/^http:/,'https:').replace('&edge=curl','')}catch(e){}
- if(!url)try{const j=await fetch('https://openlibrary.org/search.json?'+(b.ib?'isbn='+b.ib:'title='+encodeURIComponent(b.t)+'&author='+encodeURIComponent(b.a))+'&limit=3&fields=cover_i').then(r=>r.json());ok=true;const d=(j.docs||[]).find(d=>d.cover_i);if(d)url='https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg'}catch(e){}
- coverMem[b.id]=url;if(url||ok){b.cv=url||'-';try{localStorage.setItem(SKEY,JSON.stringify(state))}catch(e){}}return url}
+async function findCover(b,force){if(!force&&b.cv&&!b.cv.startsWith('-'))return {url:b.cv};if(!force&&b.cv&&b.cv.startsWith('-')){const d=b.cv.slice(1);if(d&&(Date.now()-Date.parse(d))<12096e5)return {url:null,why:'none'}}
+ if(!force&&coverMem[b.id])return coverMem[b.id];let url=null,ok=0,fail=0;const same=a=>sur(a).toLowerCase()===sur(b.a).toLowerCase();
+ const g=fetch('https://www.googleapis.com/books/v1/volumes?q='+(b.ib?'isbn:'+b.ib:'intitle:'+encodeURIComponent(b.t)+'+inauthor:'+encodeURIComponent(sur(b.a)))+'&maxResults=8&printType=books').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ok++;const it=(j.items||[]).map(i=>i.volumeInfo||{}).find(v=>v.imageLinks&&(v.authors||[]).some(same));return it?(it.imageLinks.thumbnail||it.imageLinks.smallThumbnail).replace(/^http:/,'https:').replace('&edge=curl',''):null}).catch(()=>{fail++;return null});
+ const o=fetch('https://openlibrary.org/search.json?'+(b.ib?'isbn='+b.ib:'title='+encodeURIComponent(b.t)+'&author='+encodeURIComponent(sur(b.a)))+'&limit=5&fields=cover_i,author_name').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ok++;const d=(j.docs||[]).find(d=>d.cover_i&&(d.author_name||[]).some(same))||(j.docs||[]).find(d=>d.cover_i);return d?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':null}).catch(()=>{fail++;return null});
+ const [gu,ou]=await Promise.all([g,o]);url=gu||ou;
+ const res={url,why:url?'':(ok?'none':'offline'),alt:gu&&ou?ou:null};coverMem[b.id]=res;
+ if(url){b.cv=url}else if(ok){b.cv='-'+today()}try{localStorage.setItem(SKEY,JSON.stringify(state))}catch(e){}return res}
+function coverPhoto(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const W=240,H=Math.round(240*im.height/im.width);const c=document.createElement('canvas');c.width=W;c.height=Math.min(H,400);c.getContext('2d').drawImage(im,0,0,W,H);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function showCover(b,force){const f=$('#dcover'),m=$('#dcmsg');if(!f)return;
+ if(b.cvp){f.innerHTML=`<img alt="Cover of ${esc(b.t)}" src="${esc(b.cvp)}">`;if(m)m.innerHTML=`<label class="lnk">Change photo<input type="file" accept="image/*" id="dcfile" hidden></label> · <button type="button" class="lnk" id="dcdel">Remove</button>`;return}
+ if(m)m.textContent='Looking for the cover…';
+ findCover(b,force).then(r=>{if($('#panel').dataset.id!==b.id||!$('#dcover'))return;const msg=$('#dcmsg');
+  const tail=`<label class="lnk">Use my own photo<input type="file" accept="image/*" id="dcfile" hidden></label>`;
+  if(!r.url){if(msg)msg.innerHTML=(r.why==='offline'?'The cover search isn’t reachable right now. ':'No cover found for this one. ')+`<button type="button" class="lnk" id="dcretry">Try again</button> · `+tail;return}
+  const im=new Image();im.alt='Cover of '+b.t;im.onload=()=>{if(im.naturalWidth<30){if(msg)msg.innerHTML='No cover found for this one. '+tail;return}const fc=$('#dcover');if(!fc)return;fc.innerHTML='';fc.appendChild(im);fc.classList.add('real');if(msg)msg.innerHTML=`<button type="button" class="lnk" id="dcretry">Wrong cover?</button> · `+tail};
+  im.onerror=()=>{if(msg)msg.innerHTML='The cover picture wouldn’t load. '+`<button type="button" class="lnk" id="dcretry">Try again</button> · `+tail};im.src=r.url})}
 {const d0=detail;detail=function(b,c){d0(b,c);if(!b)return;const h=$('#panel h2');if(!h)return;
- h.insertAdjacentHTML('beforebegin',`<figure class="dcover" id="dcover">${face(b).replace('data-open','data-x')}</figure>`);
- findCover(b).then(url=>{const f=$('#dcover');if(!f||!url||$('#panel').dataset.id!==b.id)return;const im=new Image();im.alt='Cover of '+b.t;im.onload=()=>{if(im.naturalWidth<20){return}f.innerHTML='';f.appendChild(im);f.classList.add('real')};im.onerror=()=>{};im.src=url})}}
+ h.insertAdjacentHTML('beforebegin',`<div class="dcbox"><figure class="dcover" id="dcover">${face(b).replace('data-open','data-x')}</figure><p class="dcmsg" id="dcmsg"></p></div>`);showCover(b)}}
+document.addEventListener('click',e=>{const b=find($('#panel')?.dataset.id||'');if(!b)return;
+ if(e.target.closest('#dcretry')){delete b.cv;delete coverMem[b.id];showCover(b,true)}
+ else if(e.target.closest('#dcdel')){delete b.cvp;try{localStorage.setItem(SKEY,JSON.stringify(state))}catch(err){}showCover(b)}});
+document.addEventListener('change',async e=>{if(e.target.id!=='dcfile')return;const b=find($('#panel').dataset.id);const file=e.target.files?.[0];if(!b||!file)return;try{b.cvp=await coverPhoto(file);try{localStorage.setItem(SKEY,JSON.stringify(state))}catch(err){}showCover(b)}catch(err){const m=$('#dcmsg');if(m)m.textContent="That photo couldn't be opened."}});
