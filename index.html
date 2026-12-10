@@ -26,7 +26,7 @@
  <div class="vine"><svg id="lights" viewBox="0 0 1000 80"></svg></div><div class="ivy" id="ivy"></div><button class="cabinet" id="cabinet" type="button" aria-label="Open our whisky cabinet"></button><button class="dragon" id="dragon" type="button" aria-label="Wake the dragon"></button><div class="dbub" id="dbub" role="status" hidden></div>
  <div class="shelves" id="shelves"></div>
 </div></div>
-<div class="foot band"><span>Ribbon = still to read · tilted = reading now · <span class="legend"><i class="dot"></i> bought</span> · gold edges = paper copy · the ivy grows a leaf for every day you read, a flower for every book you finish · tap the dragon</span><span class="bktools"><span id="bkinfo"></span> <button class="lnk" id="bkup" type="button">Save a backup</button> · <button class="lnk" id="rest" type="button">Restore</button> · <button class="lnk" id="nm" type="button">Name</button></span><span class="seasonpick"><label for="season">Season</label> <select id="season"><option value="auto">Automatic</option><option value="christmas">Christmas</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option></select> <span id="save"></span></span></div>
+<div class="foot band"><span>Ribbon = still to read · tilted = reading now · <span class="legend"><i class="dot"></i> bought</span> · gold edges = paper copy · the ivy grows a leaf for every day you read, a flower for every book you finish · tap the dragon</span><span class="bktools"><span id="bkinfo"></span> <button class="lnk" id="bkup" type="button">Save a backup</button> · <button class="lnk" id="rest" type="button">Restore</button> · <button class="lnk" id="nm" type="button">Name</button> · <button class="lnk" id="frames" type="button">Picture frames</button></span><span class="seasonpick"><label for="season">Season</label> <select id="season"><option value="auto">Automatic</option><option value="christmas">Christmas</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option></select> <span id="save"></span></span></div>
 <button class="fab" id="fab">+ Log a book</button><div class="cowbar" id="cowbar" hidden><span>Reading <b id="cowleft">30:00</b></span><button class="btn" id="cowscene" type="button">Scene</button><button class="btn" id="cowopen" type="button">Done</button></div>
 <div class="amb" id="amb" hidden><canvas id="ambcv" aria-hidden="true"></canvas><div class="ambui"><p class="ambbook" id="ambbook"></p><div class="ambtime" id="ambtime">0:00</div><p class="ambsub" id="ambsub"></p><p class="ambmood" id="ambmood"></p><div class="ambctl"><button class="btn" id="ambsnd" type="button" aria-pressed="true">Music on</button><input type="range" id="ambvol" min="0" max="1" step="0.05" aria-label="Music volume"><button class="btn" id="ambhide" type="button">Back to shelf</button><button class="btn pri" id="ambdone" type="button">I'm done reading</button></div></div></div>
 <datalist id="authors"></datalist><datalist id="series"></datalist>
@@ -44,6 +44,7 @@
 <script src="js/cow.js"></script>
 <script src="js/ambient.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/frames.js"></script>
 <script src="js/app.js"></script>
 
 
