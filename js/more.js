@@ -72,16 +72,24 @@ ${[14,34,54].map(y=>`<path d="M4 ${y}h44" stroke="#5a3a24" stroke-width="2.4"/>`
 ADD_SCENES.push('cottage','lake','paris','village','meadow','moonsea','cows','library');
 /* ---- your photos, illustrated to match the shelf ---- */
 const ILLPAL=[[58,43,30],[90,58,36],[122,82,54],[168,105,63],[201,155,73],[230,220,195],[243,236,220],[201,138,127],[185,120,109],[163,173,134],[111,138,76],[79,107,69],[63,90,58],[143,168,176],[127,166,196],[79,138,138],[47,74,94],[110,90,122],[167,140,196],[217,112,126],[196,85,60],[228,182,74],[155,154,160],[42,38,56]];
-function illustrate(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{const W=208,H=164;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
- const d=x.getImageData(0,0,W,H),p=d.data,o=new Uint8ClampedArray(p.length),r=3;
+function illustrate(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{const W=416,H=328;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
+ const d=x.getImageData(0,0,W,H),p=d.data,N=W*H;
+ /* 1. light levels: stretch the darkest and brightest 2% so the picture is bright and clear */
+ const hist=new Uint32Array(256);for(let i=0;i<p.length;i+=4)hist[Math.round(p[i]*.3+p[i+1]*.59+p[i+2]*.11)]++;let lo=0,hi=255,acc=0;for(;lo<255;lo++){acc+=hist[lo];if(acc>N*.02)break}acc=0;for(;hi>0;hi--){acc+=hist[hi];if(acc>N*.015)break}
+ const span=Math.max(40,hi-lo);for(let i=0;i<p.length;i+=4)for(let ch=0;ch<3;ch++){let v=(p[i+ch]-lo)/span;v=Math.min(1,Math.max(0,v));v=Math.pow(v,.85);p[i+ch]=v*255}
+ /* 2. soft painterly brush strokes */
+ const o=new Uint8ClampedArray(p.length),r=4;
  for(let y=0;y<H;y++)for(let X=0;X<W;X++){let best=1e9,br=0,bg=0,bb=0;for(const [dx,dy] of [[-r,-r],[0,-r],[-r,0],[0,0]]){let sr=0,sg=0,sb=0,sl=0,sl2=0,n=0;for(let j=0;j<=r;j++)for(let i=0;i<=r;i++){const xx=Math.min(W-1,Math.max(0,X+dx+i)),yy=Math.min(H-1,Math.max(0,y+dy+j)),k=(yy*W+xx)*4;const R=p[k],G=p[k+1],B=p[k+2],L=R*.3+G*.59+B*.11;sr+=R;sg+=G;sb+=B;sl+=L;sl2+=L*L;n++}const v=sl2/n-(sl/n)**2;if(v<best){best=v;br=sr/n;bg=sg/n;bb=sb/n}}
-  let R=br*1.04+6,G=bg*1.0+2,B=bb*.9;const m=(R+G+B)/3;R=m+(R-m)*.8;G=m+(G-m)*.8;B=m+(B-m)*.8;let q=ILLPAL[0],qd=1e9;for(const c2 of ILLPAL){const dd=(R-c2[0])**2+(G-c2[1])**2+(B-c2[2])**2;if(dd<qd){qd=dd;q=c2}}
-  const k=(y*W+X)*4;o[k]=R*.45+q[0]*.55;o[k+1]=G*.45+q[1]*.55;o[k+2]=B*.45+q[2]*.55;o[k+3]=255}
+  /* 3. richer, warmer colour, nudged a little towards the shelf's painted palette */
+  const m=(br+bg+bb)/3;let R=m+(br-m)*1.15+8,G=m+(bg-m)*1.15+4,B=m+(bb-m)*1.1-2;let q=ILLPAL[0],qd=1e9;for(const c2 of ILLPAL){const dd=(R-c2[0])**2+(G-c2[1])**2+(B-c2[2])**2;if(dd<qd){qd=dd;q=c2}}
+  const k=(y*W+X)*4;o[k]=R*.78+q[0]*.22;o[k+1]=G*.78+q[1]*.22;o[k+2]=B*.78+q[2]*.22;o[k+3]=255}
+ {const t2=new Uint8ClampedArray(o);for(let y=1;y<H-1;y++)for(let X=1;X<W-1;X++)for(let ch=0;ch<3;ch++){let s2=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)s2+=t2[((y+j)*W+X+i)*4+ch]*(i||j?(i&&j?1:2):4);o[(y*W+X)*4+ch]=s2/16}}
+ /* 4. fine ink outlines, paper grain and a warm glow */
  const lum=i=>o[i]*.3+o[i+1]*.59+o[i+2]*.11;const f=new Uint8ClampedArray(o);let s=12345;const rnd=()=>(s=s*16807%2147483647)/2147483647;
- for(let y=1;y<H-1;y++)for(let X=1;X<W-1;X++){const k=(y*W+X)*4,a=(dx,dy)=>lum(((y+dy)*W+X+dx)*4);const gx=a(1,-1)+2*a(1,0)+a(1,1)-a(-1,-1)-2*a(-1,0)-a(-1,1),gy=a(-1,1)+2*a(0,1)+a(1,1)-a(-1,-1)-2*a(0,-1)-a(1,-1);const e=Math.min(.6,Math.max(0,(Math.hypot(gx,gy)-60)/160));const n=(rnd()-.5)*10;
-  f[k]=o[k]*(1-e)+58*e+n;f[k+1]=o[k+1]*(1-e)+43*e+n;f[k+2]=o[k+2]*(1-e)+30*e+n}
- for(let y=0;y<H;y++)for(let X=0;X<W;X++){const k=(y*W+X)*4,dx=(X-W/2)/(W/2),dy=(y-H/2)/(H/2),v=1-.12*(dx*dx+dy*dy);f[k]*=v;f[k+1]*=v;f[k+2]*=v*.97}
- x.putImageData(new ImageData(f,W,H),0,0);res(c.toDataURL('image/jpeg',.84))}catch(err){rej(err)}};im.onerror=rej;im.src=src})}
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const k=(y*W+X)*4;let e=0;if(y>0&&X>0&&y<H-1&&X<W-1){const a=(dx,dy)=>lum(((y+dy)*W+X+dx)*4);const gx=a(1,-1)+2*a(1,0)+a(1,1)-a(-1,-1)-2*a(-1,0)-a(-1,1),gy=a(-1,1)+2*a(0,1)+a(1,1)-a(-1,-1)-2*a(0,-1)-a(1,-1);e=Math.min(.38,Math.max(0,(Math.hypot(gx,gy)-90)/220))}
+  const dx=(X-W*.5)/(W*.6),dy=(y-H*.42)/(H*.6),glow=1+.07*Math.max(0,1-(dx*dx+dy*dy)),n=(rnd()-.5)*7;
+  f[k]=(o[k]*(1-e)+70*e)*glow+n+3;f[k+1]=(o[k+1]*(1-e)+52*e)*glow+n+1;f[k+2]=(o[k+2]*(1-e)+40*e)*glow+n-2}
+ x.putImageData(new ImageData(f,W,H),0,0);res(c.toDataURL('image/jpeg',.86))}catch(err){rej(err)}};im.onerror=rej;im.src=src})}
 {const e0=frameEdit;frameEdit=function(id){e0(id);if(!fdraft||!$('#fphoto'))return;const lbl=$('.fphoto span:last-child');if(lbl)lbl.textContent='From your photos';
  if(fdraft.sc==='photo'&&!fdraft.pm)fdraft.pm='photo';
  $('.fscenes').insertAdjacentHTML('afterend',`<div class="fstyles fpm" id="fpm"${fdraft.sc==='photo'&&fdraft.raw?'':' hidden'}><button type="button" class="chip" data-fpm="ill" aria-pressed="${fdraft.pm==='ill'}">Painted to match my shelf</button><button type="button" class="chip" data-fpm="photo" aria-pressed="${fdraft.pm!=='ill'}">Photo as it is</button></div>`);
