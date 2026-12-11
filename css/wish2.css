@@ -1,7 +1,7 @@
 /* ---- deeper shelves: back boards, shadow under each shelf, a plank with a top surface the books stand on ---- */
-.shelves{background-image:repeating-linear-gradient(to bottom,#0000008c 0,#00000033 10px,transparent 26px,transparent 150px,#00000026 160px,#5a4430 160px,#6b5139 167px,#8a6a48 167px 169px,#5b4430 169px,#4a3826 178px,#3a2b1d 184px,#120d09 184px 188px),repeating-linear-gradient(90deg,transparent 0 62px,#00000038 62px 63px,#ffffff0a 63px 64px),var(--grain)!important;box-shadow:inset 10px 0 18px -8px #000a,inset -10px 0 18px -8px #000a}
-.cell{padding-bottom:3px}
-.tag.bend{margin-bottom:3px}
+.shelves{background-image:repeating-linear-gradient(to bottom,#0000008c 0,#00000033 10px,transparent 26px,transparent 140px,#00000030 160px,#3f3020 160px,#4f3c29 166px,#6a5038 178px,#9a7650 178px 180px,#5b4430 180px,#4a3826 188px,#3a2b1d 194px,#120d09 194px 198px),repeating-linear-gradient(90deg,transparent 0 62px,#00000038 62px 63px,#ffffff0a 63px 64px),var(--grain)!important;background-position:0 6px,0 0,0 0!important;box-shadow:inset 10px 0 18px -8px #000a,inset -10px 0 18px -8px #000a}
+.cell{height:178px;padding-bottom:10px}
+.tag.bend{margin-bottom:10px}
 .bk{box-shadow:3px 3px 4px -2px #000c!important;border-radius:2px 3px 1px 1px}
 .bk.flat{box-shadow:0 3px 4px -2px #000c!important}
 .bk .sh{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,#00000059 0,#0000 14%,#ffffff2e 26%,#ffffff08 44%,#0000 62%,#0000002e 84%,#00000070 100%)}
