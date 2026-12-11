@@ -1,7 +1,10 @@
 /* wishlist + audiobooks */
-.bk.want{opacity:.86;outline:1.5px dashed color-mix(in srgb,var(--ochre) 80%,transparent);outline-offset:-4px;filter:saturate(.75)}
-.bk.want::after{content:attr(data-w);position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);writing-mode:horizontal-tb;font:800 10px/1 system-ui,sans-serif;letter-spacing:0;background:var(--ochre);color:#1d140c;padding:3px 4px;border-radius:4px 4px 0 0;white-space:nowrap;pointer-events:none}
-.bk.want .ini{padding-bottom:17px}
+.bk.want{filter:saturate(.85)}
+.bk.want::after{content:'';position:absolute;left:0;right:0;bottom:24px;height:18px;background:#4f8a8a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM21 5c-3-1-6-1-8 1'/%3E%3Cpath d='M18 9v8M14 13h8'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #0000004d;pointer-events:none}
+.bk.want[data-w="To buy"]::after{background:#b5655a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 12H6z'/%3E%3Cpath d='M9 10V7a3 3 0 0 1 6 0v3'/%3E%3C/svg%3E") center/12px no-repeat}
+.bk.want .tt{padding-bottom:22px}
+.bk.flat.want::after{top:0;bottom:0;left:auto;right:30px;width:18px;height:auto;background-size:12px}
+.bk.flat.want .tt{padding-bottom:0;padding-right:24px}
 .bk .hp{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:12px;height:12px;background:currentColor;opacity:.85;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z'/%3E%3C/svg%3E") center/contain no-repeat}
 .bk.audio .tt{padding-top:20px}
 .bk.flat .hp{top:50%;left:6px;transform:translateY(-50%)}
@@ -45,9 +48,13 @@
 .zoomctl span{min-width:48px;text-align:center;font-weight:800;font-size:14px;color:var(--soft)}
 #shelves{transition:none;will-change:auto}
 /* book cover in details */
-.dcover{float:right;margin:0 0 10px 14px;width:96px;min-height:60px}
+.dcbox{float:right;margin:0 0 10px 14px;width:104px;text-align:center}
+.dcover{margin:0 auto;width:96px;min-height:60px}
+.dcmsg{margin:6px 0 0;font-size:12px;line-height:1.3;color:var(--soft)}
+.dcmsg .lnk{font-size:12px}
+.case{overflow-x:clip}
 .dcover .face{width:96px;pointer-events:none}
 .dcover img{display:block;width:96px;height:auto;border-radius:3px 6px 6px 3px;box-shadow:0 6px 16px #0008,inset 0 0 0 1px #0003}
-@media(max-width:420px){.dcover{width:84px}.dcover img,.dcover .face{width:84px}}
+@media(max-width:420px){.dcbox{width:92px}.dcover{width:84px}.dcover img,.dcover .face{width:84px}}
 .fpm{margin-top:8px}
 html,body{overflow-x:clip;max-width:100%}
