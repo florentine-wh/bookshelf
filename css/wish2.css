@@ -1,0 +1,21 @@
+/* ---- deeper shelves: back boards, shadow under each shelf, a plank with a top surface the books stand on ---- */
+.shelves{background-image:repeating-linear-gradient(to bottom,#0000008c 0,#00000033 10px,transparent 26px,transparent 150px,#00000026 160px,#5a4430 160px,#6b5139 167px,#8a6a48 167px 169px,#5b4430 169px,#4a3826 178px,#3a2b1d 184px,#120d09 184px 188px),repeating-linear-gradient(90deg,transparent 0 62px,#00000038 62px 63px,#ffffff0a 63px 64px),var(--grain)!important;box-shadow:inset 10px 0 18px -8px #000a,inset -10px 0 18px -8px #000a}
+.cell{padding-bottom:3px}
+.tag.bend{margin-bottom:3px}
+.bk{box-shadow:3px 3px 4px -2px #000c!important;border-radius:2px 3px 1px 1px}
+.bk.flat{box-shadow:0 3px 4px -2px #000c!important}
+.bk .sh{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,#00000059 0,#0000 14%,#ffffff2e 26%,#ffffff08 44%,#0000 62%,#0000002e 84%,#00000070 100%)}
+.bk .sh::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(#ffffff40,#0000);border-radius:inherit}
+.bk .sh.g2{background:linear-gradient(90deg,#00000059 0,#0000 14%,#ffffff2e 26%,#ffffff08 44%,#0000 62%,#0000002e 84%,#00000070 100%),linear-gradient(transparent 7px,#d9b45ccc 7px 8.5px,transparent 8.5px 11px,#d9b45ccc 11px 12px,transparent 12px) top/100% 14px no-repeat,linear-gradient(transparent 1px,#d9b45ccc 1px 2px,transparent 2px 4.5px,#d9b45ccc 4.5px 6px,transparent 6px) bottom 30px left 0/100% 7px no-repeat}
+.bk .sh.g1{background:linear-gradient(90deg,#00000059 0,#0000 14%,#ffffff2e 26%,#ffffff08 44%,#0000 62%,#0000002e 84%,#00000070 100%),linear-gradient(transparent 9px,#d9b45cb3 9px 10.5px,transparent 10.5px) top/100% 12px no-repeat,linear-gradient(#d9b45cb3 0 1.5px,transparent 1.5px) bottom 32px left 0/100% 2px no-repeat}
+.bk .sh.rib{background:linear-gradient(90deg,#00000059 0,#0000 14%,#ffffff2e 26%,#ffffff08 44%,#0000 62%,#0000002e 84%,#00000070 100%),linear-gradient(transparent 0 1px,#0000004d 1px 2px,#ffffff2e 2px 4px,#0000004d 4px 5px,transparent 5px) top 14px left 0/100% 6px no-repeat,linear-gradient(transparent 0 1px,#0000004d 1px 2px,#ffffff2e 2px 4px,#0000004d 4px 5px,transparent 5px) bottom 34px left 0/100% 6px no-repeat}
+.bk .sh.frame{background:linear-gradient(90deg,#00000059 0,#0000 14%,#ffffff2e 26%,#ffffff08 44%,#0000 62%,#0000002e 84%,#00000070 100%);box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px #d9b45c55;border-radius:3px}
+.bk.flat .sh{background:linear-gradient(180deg,#ffffff26 0,#ffffff08 30%,#0000 60%,#00000059 100%)}
+.bk.flat .sh::before{display:none}
+.bk.paper .sh{box-shadow:inset 0 3px 0 -1px #e8c66d,inset 0 -3px 0 -1px #e8c66d}
+/* ---- a richer bookcase frame: bevelled edges, a cornice and a plinth ---- */
+.case{box-shadow:inset 0 0 0 3px #4f3b28,inset 0 0 0 6px #2a1f15,inset 0 0 0 7px #6e5439,0 2px 0 1px #5a4430,0 18px 0 -4px #120e0a,0 24px 30px -10px #000c;background:linear-gradient(90deg,#33261a,#3d2d1f 6%,#3a2b1e 50%,#3d2d1f 94%,#2f2318)}
+/* ---- next and previous buttons in the book card ---- */
+.dnav{clear:both;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.dnav .btn{min-width:56px;font-size:24px;line-height:1;padding:8px 14px}
+.dnav span{color:var(--soft);font-weight:800;font-size:14px}
