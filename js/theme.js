@@ -70,5 +70,11 @@ function applyTheme(){const t=themeNow();document.documentElement.classList.togg
   m.insertAdjacentHTML('afterend',`<div class="two subg"><label>Sub-genre<select id="d-g1">${opts(g1)}</select></label><label>Also<select id="d-g2">${opts(g2||'',1)}</select></label></div><p class="fmsg subgmsg">${b.gm?'You chose these.':'Picked automatically from the vibe and title. Change them if they are wrong.'}</p>`)};
  document.addEventListener('change',e=>{if(e.target.id!=='d-g1'&&e.target.id!=='d-g2')return;const b=find($('#panel').dataset.id);if(!b)return;const [g1,g2]=subgenres(b);
   b.g1=$('#d-g1').value||g1;b.g2=$('#d-g2').value||'';if(b.g2===b.g1)b.g2='';if(!b.g2)delete b.g2;b.gm=1;persist();render();const msg=$('#panel .subgmsg');if(msg)msg.textContent='Saved. You chose these.'})}
+/* ---- make sure every title fits its spine with the real fonts: shrink any that still spill over ---- */
+function fitTitles(){if(themeNow()!=='moody')return;const over=t=>t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1;
+ const L=[...document.querySelectorAll('#shelves .bk.m .tt')].filter(over);
+ L.forEach(t=>{let fs=parseFloat(getComputedStyle(t).fontSize)||12,n=0;while(over(t)&&fs>7.5&&n++<14){fs-=.5;t.style.fontSize=fs+'px'}if(over(t))t.style.overflowWrap='anywhere'})}
+{const r1=render;render=function(){r1();fitTitles()}}
+try{document.fonts.ready.then(()=>setTimeout(fitTitles,50));document.fonts.addEventListener('loadingdone',()=>setTimeout(fitTitles,50))}catch(e){}
 {const v=$('.appver');if(v)v.textContent='Version 15'}
 render();
