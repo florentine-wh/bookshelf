@@ -1,7 +1,7 @@
 /* ---- deeper shelves: back boards, shadow under each shelf, a plank with a top surface the books stand on ---- */
-.shelves{background-image:repeating-linear-gradient(to bottom,#0000008c 0,#00000033 10px,transparent 26px,transparent 140px,#00000030 160px,#3f3020 160px,#4f3c29 166px,#6a5038 178px,#9a7650 178px 180px,#5b4430 180px,#4a3826 188px,#3a2b1d 194px,#120d09 194px 198px),repeating-linear-gradient(90deg,transparent 0 62px,#00000038 62px 63px,#ffffff0a 63px 64px),var(--grain)!important;background-position:0 6px,0 0,0 0!important;box-shadow:inset 10px 0 18px -8px #000a,inset -10px 0 18px -8px #000a}
-.cell{height:178px;padding-bottom:10px}
-.tag.bend{margin-bottom:10px}
+.shelves{background-image:repeating-linear-gradient(to bottom,#0000008c 0,#00000033 10px,transparent 26px,transparent 136px,#00000030 156px,#3f3020 156px,#4f3c29 164px,#6a5038 182px,#9a7650 182px 184px,#5b4430 184px,#4a3826 192px,#3a2b1d 198px,#120d09 198px 202px),repeating-linear-gradient(90deg,transparent 0 62px,#00000038 62px 63px,#ffffff0a 63px 64px),var(--grain)!important;background-position:0 6px,0 0,0 0!important;box-shadow:inset 10px 0 18px -8px #000a,inset -10px 0 18px -8px #000a}
+.cell{height:182px;padding-bottom:14px}
+.tag.bend{margin-bottom:14px}
 .bk{box-shadow:3px 3px 4px -2px #000c!important;border-radius:2px 3px 1px 1px}
 .bk.flat{box-shadow:0 3px 4px -2px #000c!important}
 .bk .sh{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,#00000059 0,#0000 14%,#ffffff2e 26%,#ffffff08 44%,#0000 62%,#0000002e 84%,#00000070 100%)}
@@ -19,3 +19,44 @@
 .dnav{clear:both;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
 .dnav .btn{min-width:56px;font-size:24px;line-height:1;padding:8px 14px}
 .dnav span{color:var(--soft);font-weight:800;font-size:14px}
+/* ---- the new dragon ---- */
+.dragon{width:170px!important;height:196px!important;top:-150px!important;right:4px!important;pointer-events:auto}
+@media(max-width:600px){.dragon{transform:scale(.8)!important;transform-origin:right 150px!important;right:2px!important}}
+.dragon svg{overflow:visible}
+.dragon .bd{transform-origin:120px 150px;animation:dgBreath 5s ease-in-out infinite}
+@keyframes dgBreath{50%{transform:scale(1.018,1.03)}}
+.dragon .hd{transform-origin:112px 86px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.dragon.awake .hd{transform:rotate(-6deg)}
+.dragon .lid{transform-origin:80px 52.8px;transform:scaleY(0);transition:transform .12s}
+.dragon.blink .lid{transform:scaleY(1)}
+.dragon[data-mood=sleepy]:not(.awake) .lid{transform:scaleY(.75)}
+.dragon .fl{transform-origin:32px 103px;animation:dgFlick 1.6s ease-in-out infinite}
+@keyframes dgFlick{25%{transform:scale(.92,1.06) skewX(3deg)}50%{transform:scale(1.04,.95) skewX(-2deg)}75%{transform:scale(.96,1.04) skewX(2deg)}}
+.dragon .glow{animation:dgGlow 2.4s ease-in-out infinite}
+@keyframes dgGlow{50%{opacity:.78}}
+.dragon .tl{transform-origin:150px 148px;transition:transform .3s}
+.dragon.twitch .tl{animation:dgTwitch .9s ease-in-out}
+@keyframes dgTwitch{30%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}}
+.dragon .wg{transform-origin:130px 96px;transition:transform .5s}
+.dragon.stretch .wg{animation:dgFlap 1.6s ease-in-out}
+@keyframes dgFlap{30%{transform:rotate(-14deg) scale(1.08)}60%{transform:rotate(4deg)}}
+.dragon .fire,.dragon .puff,.dragon .hearts,.dragon .spark,.dragon .zz,.dragon .dust{opacity:0}
+.dragon.flame .fire{animation:dgFire 1.4s ease-out}
+@keyframes dgFire{0%{opacity:0;transform:scale(.3);transform-origin:56px 62px}20%{opacity:1;transform:scale(1);transform-origin:56px 62px}70%{opacity:.9}100%{opacity:0}}
+.dragon.flame .fl{animation:dgFlare 1.4s ease-out}
+@keyframes dgFlare{30%{transform:scale(1.5)}}
+.dragon.nod .hd{animation:dgNod 1.6s ease-in-out}
+@keyframes dgNod{40%{transform:rotate(8deg) translateY(4px)}}
+.dragon.look .hd{animation:dgLook 1.6s ease-in-out}
+@keyframes dgLook{30%{transform:rotate(-10deg)}70%{transform:rotate(4deg)}}
+.dragon.awake .puff{animation:puff 1.6s ease-out}
+.dragon[data-mood=sleepy] .zz{opacity:1;animation:zz 3s ease-in-out infinite}
+.dragon[data-mood=sleepy] .dust{opacity:1}
+.dragon[data-mood=sleepy] .bd,.dragon[data-mood=sleepy] .hd{filter:saturate(.6) brightness(.9)}
+.dragon[data-mood=happy] .spark{opacity:1;animation:dgSpark 2.6s ease-in-out infinite}
+@keyframes dgSpark{50%{opacity:.3;transform:scale(.7);transform-origin:60px 26px}}
+.dragon.happy .hearts{animation:dgHearts 2.6s ease-out}
+@keyframes dgHearts{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.dragon .bd,.dragon .fl,.dragon .glow{animation:none!important}}
+.appver{margin-left:8px;opacity:.55;font-size:12px}
+.zoomctl{margin:0 auto 10px 0!important}
