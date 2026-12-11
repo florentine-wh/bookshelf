@@ -36,20 +36,23 @@ const oR=g=>`<svg viewBox="0 0 26 26" preserveAspectRatio="xMaxYMid meet" aria-h
 /* ---- colours: deep cloth colours, with mixed metal, black or white lettering ---- */
 const MPAL=['#d9cfbb','#1a1716','#c8b79a','#5a1f22','#6b2a24','#23382e','#2c4236','#1f2c40','#2a3550','#3c2440','#4a2c3a','#5c4a22','#6e5a2a','#24393b','#2e2622','#3b3a36','#4c1c2c','#33452c','#7a5c34'];
 const MINK=['#c9a55e','#b8bcc2','#c27b55','#f0e8d8','#c9a55e','#b8bcc2','#f0e8d8'];
-function mcol(b){const h=hash('m'+b.id+b.t);const c=MPAL[h%MPAL.length];const L=lum(c);let ink=MINK[(h>>7)%MINK.length];if(L>150)ink='#141110';else if(L<40&&ink==='#f0e8d8'&&(h>>11)%2)ink='#c9a55e';return [c,ink,h]}
+const rl=hx=>{const n=parseInt(hx.slice(1),16);const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255)};
+const cr=(a,b)=>{const x=rl(a),y=rl(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function mcol(b){const h=hash('m'+b.id+b.t);const c=MPAL[h%MPAL.length];const pref=MINK[(h>>>7)%MINK.length];
+ const order=[pref,...['#f0e8d8','#c9a55e','#b8bcc2','#c27b55','#141110'].filter(x=>x!==pref)];let ink=order.find(x=>cr(x,c)>=3.8)||order.sort((x,y)=>cr(y,c)-cr(x,c))[0];return [c,ink,h]}
 const GFS={fan:12,dark:11,cosy:13,com:12,sport:14,hist:16,west:12,cls:13};
 const GCW={fan:.8,dark:.86,cosy:.5,com:.58,sport:.5,hist:.46,west:.74,cls:.5};
 /* ---- moody spines ---- */
 {const s0=spine,f0=flat;
- spine=function(b){if(themeNow()!=='moody')return s0(b);const [col,ink,h]=mcol(b);const [g1,g2]=subgenres(b);const T=b.t,len=T.length;const ht=142+(h>>9)%24;
+ spine=function(b){if(themeNow()!=='moody')return s0(b);const [col,ink,h]=mcol(b);const [g1,g2]=subgenres(b);const T=b.t,len=T.length;const ht=142+(h>>>9)%24;
   const cw=GCW[g1],avail=ht-62;let cols=1,fs=Math.min(GFS[g1],avail/(len*cw));
-  if(fs<9.5){cols=2;fs=Math.min(GFS[g1],2*avail/(len*cw)*.92)}if(fs<9){cols=3;fs=Math.max(8.5,Math.min(GFS[g1],3*avail/(len*cw)*.88))}
-  fs=Math.round(fs*10)/10;const w=Math.max(22,Math.round(cols*fs*1.22+9))+(h>>5)%3;
-  const cls='bk m g-'+g1+(isUnread(b)?' unread':'')+(b.st==='reading'?' reading':((h>>15)%13===0?' lean':''))+(b.src==='buy'?' bought':'')+(isPaper(b)?' paper':'')+(b.st==='want'?' want':'')+(b.fm==='audio'?' audio':'');
+  if(fs<10.5){cols=2;fs=Math.min(GFS[g1],2*avail/(len*cw)*.92)}if(fs<10){cols=3;fs=Math.max(10,Math.min(GFS[g1],3*avail/(len*cw)*.88))}
+  fs=Math.round(fs*10)/10;const w=Math.max(22,Math.round(cols*fs*1.22+9))+(h>>>5)%3;
+  const cls='bk m g-'+g1+(isUnread(b)?' unread':'')+(b.st==='reading'?' reading':((h>>>15)%41===0?' lean':''))+(b.src==='buy'?' bought':'')+(isPaper(b)?' paper':'')+(b.st==='want'?' want':'')+(b.fm==='audio'?' audio':'');
   const o=g2||g1;
   return `<div class="cell"><button class="${cls}" data-id="${esc(b.id)}"${b.st==='want'?` data-w="${b.wf==='ku'?'Kindle+':'To buy'}"`:''} style="width:${w}px;height:${ht}px;background-color:${col};color:${ink}" title="${esc(T+' · '+(b.a2||b.a))}">${b.fm==='audio'?'<i class="hp" aria-hidden="true"></i>':''}<i class="ot">${oTop(o)}</i><span class="tt" style="font-size:${fs}px">${esc(T)}</span><i class="ob">${oBot(o)}</i><i class="ini">${esc(ini(b.a))}</i></button></div>`};
- flat=function(b){if(themeNow()!=='moody')return f0(b);const [col,ink,h]=mcol(b);const [g1,g2]=subgenres(b);const o=g2||g1;const L=128+(h>>9)%24,T=20+(h>>4)%7;
-  return `<button class="bk flat m g-${g1}${isUnread(b)?' unread':''}${b.src==='buy'?' bought':''}${b.fm==='audio'?' audio':''}" data-id="${esc(b.id)}" style="width:${L}px;height:${T}px;margin-left:${(h>>3)%9}px;background-color:${col};color:${ink}" title="${esc(b.t+' · '+(b.a2||b.a))}"><i class="ol">${oL(o)}</i><span class="tt">${esc(b.t)}</span><i class="or">${oR(o)}</i></button>`}}
+ flat=function(b){if(themeNow()!=='moody')return f0(b);const [col,ink,h]=mcol(b);const [g1,g2]=subgenres(b);const o=g2||g1;const L=128+(h>>>9)%24,T=20+(h>>>4)%7;
+  return `<button class="bk flat m g-${g1}${isUnread(b)?' unread':''}${b.src==='buy'?' bought':''}${b.fm==='audio'?' audio':''}" data-id="${esc(b.id)}" style="width:${L}px;height:${T}px;margin-left:${(h>>>3)%9}px;background-color:${col};color:${ink}" title="${esc(b.t+' · '+(b.a2||b.a))}"><i class="ol">${oL(o)}</i><span class="tt">${esc(b.t)}</span><i class="or">${oR(o)}</i></button>`}}
 /* ---- letter plates on the shelf edge instead of bookends ---- */
 {const be0=bookend;bookend=function(g){if(themeNow()!=='moody')return be0(g);return `<span class="tag bend mplate" data-l="${esc(g)}"></span>`}}
 const plateSVG=L=>`<svg viewBox="0 0 24 11" aria-hidden="true"><rect x=".6" y=".6" width="22.8" height="9.8" rx="1.6" fill="#8f9399" stroke="#0c0907" stroke-width="1"/><rect x="4" y="2" width="16" height="7" fill="#ece3cf" stroke="#0c0907" stroke-width=".7"/><circle cx="2.3" cy="5.5" r=".8" fill="#3a3c40"/><circle cx="21.7" cy="5.5" r=".8" fill="#3a3c40"/><text x="12" y="7.9" text-anchor="middle" font-family="Georgia,serif" font-size="6" fill="#141110">${L}</text></svg>`;
