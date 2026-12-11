@@ -23,7 +23,10 @@ function mExtraSound(keys){const ctx=AMB.ctx,out=AMB.out;if(!ctx||!out)return;
 /* ---- the scene layer ---- */
 function mSceneRender(){const el=$('#amb');if(!el||el.hidden||!el.classList.contains('mamb'))return;let host=$('#mscene');if(!host){host=document.createElement('div');host.id='mscene';el.insertBefore(host,el.firstChild)}
  const w=innerWidth,h=innerHeight,k=1000/Math.min(w,h),W=Math.round(w*k),H=Math.round(h*k);
- host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${MSC.draw(AMB.mkey,W,H,AMB.season)}</svg><div class="mshade"></div>`}
+ host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${MSC.draw(AMB.mkey,W,H,AMB.season)}${mFrames(W,H)}</svg><div class="mshade"></div>`}
+/* your picture frames hang on the wall above the side bookshelves in the wide (TV) view */
+function mFrames(W,H){try{if(W<H||!isMoody())return '';const sc=H/1000,tx=(W-1000*sc)/2;if(tx<=40)return '';const sw=Math.min(tx-30,380);const L=wallFrames().filter(f=>f.id!=='new');if(!L.length)return '';
+ const n=Math.ceil(L.length/2);return frameWall(tx-sw-10,H*.07,sw,H*.14,L.slice(0,n),'')+frameWall(W-tx+20,H*.07,sw,H*.14,L.slice(n),'')}catch(e){return ''}}
 let mResT=null;addEventListener('resize',()=>{clearTimeout(mResT);mResT=setTimeout(mSceneRender,200)});
 function mControls(){const c=$('.ambctl');if(!c||$('#mtv'))return;
  c.insertAdjacentHTML('afterbegin',`<button class="btn mx" id="mscn" type="button">Scene ›</button><a class="btn mx" id="mspot" target="_blank" rel="noopener">♫ Spotify</a><button class="btn mx" id="mtv" type="button">Play on TV</button>`);
@@ -45,7 +48,13 @@ function mApplyScene(restartSound){const I=MSC.INFO[AMB.mkey];const m=MSOUND[I.s
   ambTick();ambPeek();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{wakeL=l}).catch(()=>{})}catch(e){}}}
 /* sound on/off inside a moody session uses the scene's own soundscape */
 document.addEventListener('click',e=>{if(e.target.id!=='ambsnd'||!$('#amb').classList.contains('mamb'))return;setTimeout(()=>{$('#ambsnd').textContent=AMB.on?'Sound on':'Sound off';if(AMB.on&&AMB.out){const m=MSOUND[MSC.INFO[AMB.mkey].snd];audioStart(m,AMB.season);mExtraSound(m.x)}},0)});
-{const v=$('.appver');if(v)v.textContent='Version 18'}
+{const v=$('.appver');if(v)v.textContent='Version 19'}
 /* let Spotify keep playing alongside the scene: our sounds mix instead of taking over (iPhone), and tapping Spotify turns the scene's own sound off */
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
-document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#mspot'))return;if(AMB.on){AMB.on=false;try{audioStop()}catch(_){}const s=$('#ambsnd');if(s)s.textContent='Sound off'}});
+/* the Spotify button opens the Spotify app itself (the web player inside the app often won't play on a phone), and the scene's own
+   sound engine is paused completely so it can't take over the speaker when you come back to the scene */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#mspot');if(!a)return;
+ if(AMB.on){AMB.on=false;try{audioStop()}catch(_){}const s=$('#ambsnd');if(s){s.textContent='Sound off';s.setAttribute('aria-pressed','false')}}
+ try{AMB.ctx&&AMB.ctx.suspend&&AMB.ctx.suspend()}catch(_){}
+ if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){e.preventDefault();const q=MSC.INFO[AMB.mkey].spot;const web=a.href;
+  location.href='spotify:search:'+encodeURIComponent(q);setTimeout(()=>{if(!document.hidden)window.open(web,'_blank')},1600)}},true);

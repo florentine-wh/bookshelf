@@ -152,5 +152,159 @@ document.addEventListener('click',e=>{if(e.target.closest('#upcat')){const c=$('
  const g=e.target.closest('[data-catgo]');if(g){const b=find(g.dataset.catgo);if(b){setStatus(b,'reading');persist();shut();render()}return}
  if(e.target.closest('[data-catnext]')){nextOff++;render();catCard()}});
 {const r1=render;render=function(){r1();applyCab();if(isMoody()){moodyDecor();const sh=$('#shelves');if(sh&&!sh.querySelector('.empty'))sh.insertAdjacentHTML('beforeend',catCell())}}}
+/* ===== Version 19 ===== */
+/* even decor: the books are laid out first, then plants and trinkets go into the gaps at the ends of the shelves,
+   at a random spot along each shelf, so nothing wraps onto the next shelf and leaves a hole */
+let MDN=0;
+const mdScale=k=>MDPLANTS.includes(k)||k==='xtree'?1.05:MDBOX[k][3]<56?1.3:.95;
+const mdW=k=>Math.ceil(MDBOX[k][2]*mdScale(k))+10;
+moodyDecor=function(){const sh=$('#shelves');if(!sh)return;
+ const old=[...sh.children].filter(c=>c.classList.contains('cell')&&!c.querySelector('.bk')&&(c.classList.contains('mdc')||c.querySelector('svg.dec')));
+ const fresh=old.filter(c=>!c.classList.contains('mdc')&&!c.querySelector('svg.dec.frame')).length;if(fresh)MDN=Math.round(fresh*.9);
+ old.forEach(c=>c.remove());
+ const kids=[...sh.children].filter(c=>c.classList.contains('cell')&&!c.classList.contains('mcat')&&c.querySelector('.bk'));if(!kids.length)return;
+ const Z=(sh.getBoundingClientRect().width/sh.offsetWidth)||1;const R=sh.clientWidth-parseFloat(getComputedStyle(sh).paddingLeft)-parseFloat(getComputedStyle(sh).paddingRight)-4;
+ const W=kids.map(c=>c.getBoundingClientRect().width/Z);const tot=W.reduce((x,y)=>x+y,0);
+ let seedN=hash('ev'+kids.length+'|'+Math.round(R));const rnd=()=>(seedN=(seedN*16807+7)%2147483647)/2147483647;
+ const dens=Math.min(.9,MDN*.75/Math.max(1,tot/R));let acc=rnd();
+ const seas=[...(MD.SEASONAL[curSeason()]||[])],used=new Set(),recent=[];
+ const gOf=c=>{const bk=c&&c.querySelector('.bk');return (bk&&(bk.className.match(/\bg-(\w+)/)||[])[1])||'cls'};
+ const pickK=(g,maxW,late)=>{const fits=k=>MDBOX[k]&&mdW(k)<=maxW;let k=null;
+  if(seas.length&&(rnd()<.3||late)){const s=seas.find(fits);if(s){seas.splice(seas.indexOf(s),1);k=s}}
+  if(!k&&rnd()<.55){const P=MDPLANTS.filter(x=>!recent.includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
+  if(!k){const F=L=>L.filter(x=>!used.has(x)&&fits(x));let A=F(MDBY[g]||MDBY.cls);if(!A.length)A=F(Object.values(MDBY).flat());if(A.length)k=A[Math.floor(rnd()*A.length)]}
+  if(!k){const P=MDPLANTS.filter(x=>!recent.includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
+  if(k){if(!MDPLANTS.includes(k))used.add(k);recent.push(k);if(recent.length>5)recent.shift()}return k};
+ /* plan the shelves one by one: about every other shelf reserves room for one piece, the books fill the rest */
+ const plan=[];let i=0;
+ while(i<kids.length){acc+=dens;let k=null;if(acc>=1){acc-=1;k=pickK(gOf(kids[i]),Math.min(110,R*.4),i>kids.length*.75)}
+  const room=R-(k?mdW(k):0);let used2=0,j=i;while(j<kids.length&&(used2+W[j]<=room||j===i)){used2+=W[j];j++}
+  const row={from:i,to:j,dec:[]};if(k)row.dec.push(k);
+  let gap=room-used2;while(gap>=90){const k2=pickK(gOf(kids[j-1]),gap,false);if(!k2)break;row.dec.push(k2);gap-=mdW(k2)}
+  plan.push(row);i=j}
+ plan.forEach(r=>{const n=r.to-r.from;r.dec.forEach(k=>{const at=r.from+Math.floor(rnd()*n);const el=document.createElement('div');el.className='cell mdc';el.innerHTML=mdSvg(k);kids[at].after(el)})});
+ /* last check on the real layout: any shelf still ending in a big gap gets a piece that fits it */
+ const all=[...sh.children].filter(c=>c.classList.contains('cell')&&!c.classList.contains('mcat'));const rows=[];let cur=null;
+ all.forEach(c=>{const t=c.offsetTop;if(!cur||Math.abs(t-cur.t)>20){cur={t,cells:[],end:0};rows.push(cur)}cur.cells.push(c);cur.end=Math.max(cur.end,c.offsetLeft+c.offsetWidth)});
+ const RR=sh.clientWidth-parseFloat(getComputedStyle(sh).paddingRight)-4;
+ rows.slice(0,-1).forEach(r=>{let gap=RR-r.end;let n=0;while(gap>=80&&n++<3){const k=pickK(gOf(r.cells[r.cells.length-1]),gap,false);if(!k)break;const at=Math.floor(rnd()*r.cells.length);const el=document.createElement('div');el.className='cell mdc';el.innerHTML=mdSvg(k);r.cells[Math.max(0,at)].after(el);gap-=mdW(k)}})};
+/* when the zoom or screen width changes, the shelves re-flow, so the decor is placed again */
+{let lw=0,tm=0;try{new ResizeObserver(()=>{const sh=$('#shelves');if(!sh||!isMoody())return;const w=sh.clientWidth;if(!lw){lw=w;return}if(Math.abs(w-lw)<2)return;lw=w;clearTimeout(tm);tm=setTimeout(()=>{moodyDecor();fitTitles();try{ivy()}catch(e){}},120)}).observe($('#shelves'))}catch(e){}}
+/* ---- the book you're reading: a proper illustrated cover ---- */
+{const fc0=face;face=function(b){if(!isMoody())return fc0(b);const [col,ink]=mcol(b);const [g1,g2]=subgenres(b);const o=g2||g1;
+ return `<button class="face mface g-${g1}" data-open="${esc(b.id)}" style="background-color:${col};color:${ink}" aria-label="Open ${esc(b.t)}"><i class="mfo t">${oTop(o)}</i><span class="tt mft">${esc(b.t)}</span><i class="mfl"></i><small class="mfa">${esc(b.a2||b.a)}</small><i class="mfo b">${oBot(o)}</i><i class="mrib"></i><i class="mstand"></i></button>`}}
+function fitCovers(){if(!isMoody())return;document.querySelectorAll('.mface .mft').forEach(t=>{let fs=15;t.style.fontSize=fs+'px';while((t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)&&fs>7.5){fs-=.5;t.style.fontSize=fs+'px'}})}
+try{document.fonts.addEventListener('loadingdone',()=>setTimeout(fitCovers,60))}catch(e){}
+/* ---- picture frames: one for every 100 books, hung on the wall above the nightstand ---- */
+function frameWall(x,y,w,h,list,cls){if(!list.length)return '';
+ const dims=list.map(f=>{const m=frameSVG(f).match(/width="([\d.]+)" height="([\d.]+)"/);return [+m[1],+m[2]]});const gap=Math.max(5,w*.04);
+ let s=h/Math.max(...dims.map(d=>d[1]));let tw=dims.reduce((a,d)=>a+d[0]*s,0)+gap*(list.length-1);if(tw>w){s*=w/tw;tw=w}
+ let cx=x+(w-tw)/2,o='';
+ list.forEach((f,i)=>{const [fw,fh]=dims[i];const W=fw*s,H=fh*s;const yy=y+(h-H)/2+(i%2?H*.06:-H*.03);const nx=cx+W/2,ny=yy-H*.13;
+  o+=`<path d="M${(cx+W*.22).toFixed(1)} ${(yy+H*.05).toFixed(1)}L${nx.toFixed(1)} ${ny.toFixed(1)}L${(cx+W*.78).toFixed(1)} ${(yy+H*.05).toFixed(1)}" stroke="#9a8a6a" stroke-width="${(H*.012).toFixed(2)}" fill="none"/><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${(H*.035).toFixed(1)}" fill="url(#mdbrass)" stroke="#0c0907" stroke-width="${(H*.01).toFixed(2)}"/>`;
+  o+=`<rect x="${(cx+W*.04).toFixed(1)}" y="${(yy+H*.05).toFixed(1)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}" fill="#000" opacity=".35"/>`;
+  o+=frameSVG(f).replace(/^<svg class="dec frame"/,`<svg class="mfr" x="${cx.toFixed(1)}" y="${yy.toFixed(1)}"`).replace(/width="[\d.]+" height="[\d.]+"/,`width="${W.toFixed(1)}" height="${H.toFixed(1)}"`);cx+=W+gap});
+ return `<g class="${cls||''}">${o}</g>`}
+const mEarned=()=>1+Math.floor(shelfBooks()/100);
+function wallFrames(){try{framesSeed()}catch(e){}const L=(state.frames||[]).slice();if(L.length<mEarned())L.push(EMPTYF);return L}
+{const fl0=framesList;framesList=function(){fl0();if(!isMoody())return;const m=$('#panel .fmsg');const E=mEarned();if(m)m.innerHTML=`You get one frame to start and another for every 100 books on your shelf. You've earned <b>${E}</b> and hung <b>${(state.frames||[]).length}</b>. Your next frame comes at ${E*100} books.`}}
+{const sc1=scene;scene=function(empty){const out=sc1(empty);if(!isMoody())return out;const L=wallFrames();if(!L.length)return out;const n=Math.ceil(L.length/2);
+  const g=frameWall(14,8,150,44,L.slice(0,n),'fwall')+frameWall(232,8,156,48,L.slice(n),'fwall');
+  return out.replace('<circle class="lampglow"',g+'<circle class="lampglow"')}}
+document.addEventListener('click',e=>{const f=e.target.closest('.scene [data-frame]');if(f){e.stopPropagation();frameEdit(f.dataset.frame)}},true);
+/* ---- looks: cover, frames, cuter bookmarks ---- */
+{const st=document.createElement('style');st.textContent=`
+.t-moody .face.mface{position:relative;flex:none;width:84px;height:124px;aspect-ratio:auto;padding:24px 9px 24px 15px;border:1.2px solid #0c0907;border-radius:2px 5px 5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;overflow:visible;font-weight:400;
+ background-image:linear-gradient(100deg,transparent 55%,rgba(255,214,140,.13))!important;box-shadow:inset 7px 0 0 rgba(0,0,0,.3),inset 8px 0 0 rgba(255,255,255,.07),3px 2px 0 -1px #e9dfc8,3px 2px 0 0 #0c0907,6px 4px 0 -1px #d6c9ad,6px 4px 0 0 #0c0907,8px 10px 16px rgba(0,0,0,.5)}
+.t-moody .face.mface::before{content:"";position:absolute;inset:6px 6px 6px 12px;border:1px solid currentColor;opacity:.5;pointer-events:none}
+.t-moody .mface .mfo{position:absolute;left:12px;right:6px;height:17%;display:block;opacity:.9;overflow:hidden}.t-moody .mface .mfo.t{top:8px}.t-moody .mface .mfo.b{bottom:8px}.t-moody .mface .mfo svg{width:100%;height:100%;display:block}
+.t-moody .mface .mft{display:block;width:100%;max-height:58px;color:inherit;overflow:hidden;line-height:1.08;padding:0;outline:0;background:none!important;-webkit-line-clamp:unset;overflow-wrap:normal;word-break:normal;hyphens:none}
+.t-moody .mface .mfl{display:block;width:30%;height:1px;background:currentColor;opacity:.65;flex:none}
+.t-moody .mface .mfa{font:600 7.5px/1.2 Georgia,serif!important;letter-spacing:.12em;text-transform:uppercase;opacity:.92;background:none!important;padding:0!important;max-width:100%}
+.t-moody .mface .mrib{position:absolute;bottom:-25px;right:20%;width:8px;height:26px;z-index:4;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 26'%3E%3Cpath d='M.6 0h6.8v25.4L4 21.6.6 25.4z' fill='%238a1f2a' stroke='%230c0907' stroke-width='.8' stroke-linejoin='round'/%3E%3Cpath d='M.6 0h6.8v3.5H.6z' fill='%23000' opacity='.35'/%3E%3Cpath d='M2.5 5v14' stroke='%23c4505e' stroke-width='.8' opacity='.7'/%3E%3C/svg%3E") no-repeat center/100% 100%;transform:rotate(4deg);transform-origin:top}
+.t-moody .tbooks .face.mface{transform:none!important;margin-bottom:9px}
+.t-moody .mface .mstand{position:absolute;left:-9px;right:-12px;bottom:-10px;height:8px;border:1.2px solid #0c0907;border-radius:2px;background:linear-gradient(#e0c27a,#8a6a32);z-index:3}
+.t-moody .mface .mstand::before{content:"";position:absolute;left:-1px;right:-1px;top:-6px;height:6px;border:1.2px solid #0c0907;border-bottom:0;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#b8924e,#e0c27a 40%,#8a6a32);clip-path:polygon(0 0,7% 0,7% 100%,93% 100%,93% 0,100% 0,100% 100%,0 100%)}
+.t-moody .mface .mstand::after{content:"";position:absolute;right:6px;bottom:6px;width:4px;height:30px;border:1.2px solid #0c0907;background:linear-gradient(90deg,#8a6a32,#e0c27a);transform:skewX(-10deg);transform-origin:bottom;z-index:-1}
+.t-moody .scene .mfr{cursor:pointer;pointer-events:auto}.t-moody .scene svg{pointer-events:none}.t-moody .scene svg .mfr{pointer-events:auto}
+.t-moody .bk.m.unread::after{top:-3px;left:auto;right:3px;margin:0;width:8px;height:25px;clip-path:none;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 25'%3E%3Cpath d='M.6.5h6.8v23.6L4 20.6.6 24.1z' fill='%23b8495e' stroke='%230c0907' stroke-width='.8' stroke-linejoin='round'/%3E%3Cpath d='M.6.5h6.8v3.4H.6z' fill='%237d2638' stroke='%230c0907' stroke-width='.6'/%3E%3Cpath d='M2.4 6v13' stroke='%23e9a3b0' stroke-width='.7' opacity='.7'/%3E%3Cpath d='M4 16.6c-1-.8-1.8-1.4-1.8-2.2 0-.6.5-1 1-1 .4 0 .7.2.8.5.1-.3.4-.5.8-.5.5 0 1 .4 1 1 0 .8-.8 1.4-1.8 2.2z' fill='%23f3d9a8'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.t-moody .bk.flat.m.unread::after{top:auto;bottom:-11px;right:16px;height:16px;width:7px}
+`;document.head.appendChild(st)}
+/* ---- open the book you're reading: set how far you are, and finish it with a little ceremony ---- */
+const MBMOOD=pc=>pc>=100?'The end':pc>=85?'The last chapters':pc>=60?'The plot thickens':pc>=45?'Halfway there':pc>=15?'Settling in':pc>0?'Just getting started':'Page one';
+const mbStack=(n,side)=>{let s=[];for(let i=1;i<=n;i++)s.push(`${side*i*1.6}px ${i*.9}px 0 0 ${i%2?'#e6dcc3':'#cbbf9f'}`);s.push(`${side*(n*1.6+1.2)}px ${n*.9+1}px 0 0 #0c0907`,`${side*6}px 14px 26px rgba(0,0,0,.55)`);return s.join(',')};
+function mBookOpen(b){if($('#mbk'))return;const [col,ink]=mcol(b);const [g1,g2]=subgenres(b);const o=g2||g1;const pc0=b.pc||0;let pc=pc0;
+ const owner=(state.owner||'Florentine').split(' ')[0];
+ const el=document.createElement('div');el.className='mbk';el.id='mbk';el.setAttribute('role','dialog');el.setAttribute('aria-label',b.t);
+ el.innerHTML=`<div class="mbk-dim" data-mbk="close"></div><div class="mbk-wrap"><div class="mbk-book">
+ <div class="mbk-pg" id="mbkpg"><div class="mbk-main"><p class="mbk-kick" id="mbkk">${MBMOOD(pc)}</p><div class="mbk-pc"><b id="mbkpc">${pc}</b><span>%</span></div><p class="mbk-lab" id="mbklab">${esc(b.fm==='audio'&&b.len?progLabel(b,pc):'of the way through')}</p>
+  <div class="mbk-lines" aria-hidden="true">${[92,100,86,97,70,94,58].map(w=>`<i style="width:${w}%"></i>`).join('')}</div>
+  <input type="range" id="mbkr" min="0" max="100" step="1" value="${pc}" aria-label="How far through ${esc(b.t)}"><div class="mbk-ends"><span>Page one</span><span>The end</span></div>
+  <div class="mbk-row"><button class="btn" type="button" data-mbk="close">Close the book</button></div></div>
+  <div class="mbk-end"><p class="mbk-fin">The End</p><svg viewBox="0 0 120 16" aria-hidden="true"><path d="M4 8h44M72 8h44" stroke="currentColor" stroke-width=".8"/><path d="M60 2l4 6-4 6-4-6z" fill="currentColor"/><circle cx="50" cy="8" r="1.6" fill="currentColor"/><circle cx="70" cy="8" r="1.6" fill="currentColor"/></svg>
+  <p class="mbk-q">How was it?</p><div class="mbk-hearts">${[1,2,3,4,5].map(i=>`<button type="button" data-mbkr="${i}" class="${i<=(b.r||0)?'on':''}" aria-label="${i} hearts"><svg viewBox="0 0 20 18"><path d="M10 17C3 12 1 8.5 1 5.6 1 3 3 1 5.5 1c2 0 3.5 1.2 4.5 2.8C11 2.2 12.5 1 14.5 1 17 1 19 3 19 5.6c0 2.9-2 6.4-9 11.4z"/></svg></button>`).join('')}</div>
+  <button class="btn pri mbk-shelve" type="button" data-mbk="shelve">Put it back on the shelf</button><button class="mbk-not" type="button" data-mbk="back">Not quite finished</button></div></div>
+ <div class="mbk-cov"><div class="f front g-${g1}" style="background-color:${col};color:${ink}"><i class="mfo t">${oTop(o)}</i><span class="tt">${esc(b.t)}</span><i class="mfl"></i><small>${esc(b.a2||b.a)}</small><i class="mfo b">${oBot(o)}</i></div>
+  <div class="f back" id="mbkback" style="--c:${col}"><div class="mbk-plate g-${g1}"><small>Ex libris</small><b>${esc(owner)}</b><i class="mfl"></i><span class="tt">${esc(b.t)}</span><em>${esc(b.a2||b.a)}</em>${b.sd?`<em class="sd">Opened ${esc(nice(b.sd))}</em>`:''}</div><button type="button" class="mbk-det" data-mbk="details">Book details ›</button></div></div>
+ </div></div>`;
+ document.body.appendChild(el);document.body.style.overflow='hidden';
+ const pg=$('#mbkpg'),bk=$('#mbkback'),r=$('#mbkr');
+ const paint=()=>{const n1=Math.max(1,Math.round((100-pc)/9)),n2=Math.max(1,Math.round(pc/9));pg.style.boxShadow=mbStack(n1,1);bk.style.boxShadow=mbStack(n2,-1);
+  $('#mbkpc').textContent=pc;$('#mbklab').textContent=b.fm==='audio'&&b.len?progLabel(b,pc):'of the way through';$('#mbkk').textContent=MBMOOD(pc);r.style.setProperty('--p',pc+'%');el.classList.toggle('done',pc>=100)};
+ paint();requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
+ r.addEventListener('input',()=>{pc=+r.value;paint()});
+ const close=(after)=>{el.classList.remove('open');document.body.style.overflow='';setTimeout(()=>{el.remove();after&&after()},950)};
+ const save=()=>{if(pc!==pc0){b.pc=pc;logDay();persist()}};
+ el.addEventListener('click',e=>{const a=e.target.closest('[data-mbk]');const h=e.target.closest('[data-mbkr]');
+  if(h){b.r=b.r==+h.dataset.mbkr?0:+h.dataset.mbkr;el.querySelectorAll('[data-mbkr]').forEach(x=>x.classList.toggle('on',+x.dataset.mbkr<=(b.r||0)));persist();return}
+  if(!a)return;const k=a.dataset.mbk;
+  if(k==='close'){save();close(render)}
+  if(k==='back'){pc=99;r.value=99;paint()}
+  if(k==='details'){save();close(()=>{render();detail(b)})}
+  if(k==='shelve'){el.classList.add('shelving');for(let i=0;i<14;i++){const s=document.createElement('i');s.className='mbk-spark';s.style.setProperty('--a',(i*360/14)+'deg');s.style.setProperty('--d',(70+(i%3)*30)+'px');s.style.animationDelay=(.95+i*.02)+'s';el.querySelector('.mbk-wrap').appendChild(s)}
+   el.classList.remove('open');setTimeout(()=>{setStatus(b,'read');b.pc=100;logDay();persist();document.body.style.overflow='';el.remove();render()},2100)}});
+ const esc1=e=>{if(e.key==='Escape'&&$('#mbk')){save();close(render);removeEventListener('keydown',esc1)}};addEventListener('keydown',esc1)}
+document.addEventListener('click',e=>{if(!isMoody())return;const f=e.target.closest('.tbooks .mface');if(!f)return;const b=find(f.dataset.open);if(!b||b.st!=='reading')return;e.stopPropagation();e.preventDefault();mBookOpen(b)},true);
+{const st=document.createElement('style');st.textContent=`
+.mbk{position:fixed;inset:0;z-index:300;display:grid;place-items:center;font-family:Georgia,serif}
+.mbk-dim{position:absolute;inset:0;background:rgba(8,6,5,.0);transition:background .6s}.mbk.open .mbk-dim,.mbk.shelving .mbk-dim{background:rgba(8,6,5,.78)}
+.mbk-wrap{--w:min(46vw,250px);position:relative;perspective:1800px;transform:translateX(calc(var(--w)*-.5)) scale(.6);opacity:.4;transition:transform .9s cubic-bezier(.3,.7,.2,1),opacity .5s}
+.mbk.open .mbk-wrap{transform:none;opacity:1}
+.mbk.shelving .mbk-wrap{transform:translateX(calc(var(--w)*-.5)) translateY(55vh) scale(.18) rotate(-6deg);opacity:0;transition:transform 1s cubic-bezier(.5,0,.8,.4) .9s,opacity .4s ease-in 1.6s}
+.mbk-book{position:relative;width:calc(var(--w)*2);height:max(calc(var(--w)*1.62),300px)}
+.mbk-pg{position:absolute;left:50%;top:0;width:var(--w);height:100%;background:#f4ecd9;color:#2a221b;border:1.2px solid #0c0907;border-left:0;border-radius:0 5px 5px 0;padding:18px 14px 14px 18px;overflow:hidden;background-image:linear-gradient(90deg,rgba(0,0,0,.16),transparent 9%)}
+.mbk-main,.mbk-end{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.mbk-end{display:none;justify-content:center;gap:8px}.mbk.done .mbk-main{display:none}.mbk.done .mbk-end{display:flex;animation:mbkin .6s ease-out}
+@keyframes mbkin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mbk-kick{margin:0;font-style:italic;font-size:13px;color:#7a6a52}
+.mbk-pc{margin:2px 0 0;line-height:1}.mbk-pc b{font:700 clamp(44px,14vw,62px)/1 "Bodoni Moda",Georgia,serif;color:#2a221b}.mbk-pc span{font-size:20px;color:#7a6a52;margin-left:2px}
+.mbk-lab{margin:2px 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7a6a52}
+.mbk-lines{width:100%;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;padding-top:2px;min-height:12px;max-height:70px;overflow:hidden}.mbk-lines i{display:block;height:3px;border-radius:2px;background:#d8ccb0}
+.mbk-pg input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0 0;--p:0%;flex:none}
+.mbk-pg input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#8a1f2a var(--p),#cbbf9f var(--p))}
+.mbk-pg input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:30px;margin-top:-4px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 30'%3E%3Cpath d='M3 1h10v27l-5-5-5 5z' fill='%238a1f2a' stroke='%230c0907' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M3 1h10v4H3z' fill='%235e1220' stroke='%230c0907'/%3E%3C/svg%3E") no-repeat center/contain}
+.mbk-pg input[type=range]::-moz-range-thumb{width:16px;height:30px;border:0;background:#8a1f2a}
+.mbk-ends{width:100%;display:flex;justify-content:space-between;font-size:10px;font-style:italic;color:#9a8a6e}
+.mbk-row{margin-top:8px}.mbk .btn{font:600 13px/1.2 Georgia,serif;padding:8px 14px;min-height:0;width:auto;white-space:nowrap;border-radius:999px}.mbk .mbk-row .btn{background:#2a221b;color:#f4ecd9;border:1px solid #0c0907}
+.mbk-fin{margin:0;font:italic 400 clamp(30px,9vw,40px)/1 "Pinyon Script",Georgia,serif;color:#2a221b}.mbk-end svg{width:70%;color:#8a6a32}
+.mbk-q{margin:4px 0 0;font-style:italic;font-size:13px;color:#7a6a52}
+.mbk-hearts{display:flex;gap:2px}.mbk-hearts button{background:none;border:0;padding:4px;cursor:pointer}.mbk-hearts svg{width:22px;height:20px;fill:#e7dcc4;stroke:#8a1f2a;stroke-width:1.2;transition:transform .2s}.mbk-hearts .on svg{fill:#b8495e}.mbk-hearts button:active svg{transform:scale(1.25)}
+.mbk-shelve{margin-top:6px;font-size:12px!important;padding:8px 12px!important}.mbk-not{background:none;border:0;color:#9a8a6e;font:italic 12px Georgia,serif;text-decoration:underline;cursor:pointer}
+.mbk-cov{position:absolute;left:50%;top:0;width:var(--w);height:100%;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.2,1) .2s}
+.mbk.open .mbk-cov{transform:rotateY(-180deg)}
+.mbk-cov .f{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:1.2px solid #0c0907}
+.mbk-cov .front{border-radius:0 5px 5px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22% 12%;text-align:center;box-shadow:inset 10px 0 0 rgba(0,0,0,.28)}
+.mbk-cov .front::before{content:"";position:absolute;inset:9px 9px 9px 16px;border:1px solid currentColor;opacity:.5}
+.mbk-cov .front .tt{font-size:clamp(17px,5vw,24px);line-height:1.1}.mbk-cov .front small{font:600 10px Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+.mbk-cov .mfo{position:absolute;left:16px;right:9px;height:16%;overflow:hidden}.mbk-cov .mfo.t{top:12px}.mbk-cov .mfo.b{bottom:12px}.mbk-cov .mfo svg{width:100%;height:100%;display:block}.mbk-cov .mfl{display:block;width:30%;height:1px;background:currentColor;opacity:.65}
+.mbk-cov .back{transform:rotateY(180deg);border-radius:5px 0 0 5px;background-color:var(--c);background-image:radial-gradient(circle at 25% 25%,rgba(255,255,255,.13) 1.4px,transparent 1.6px),radial-gradient(circle at 75% 75%,rgba(255,255,255,.09) 1.4px,transparent 1.6px),linear-gradient(270deg,rgba(0,0,0,.3),transparent 12%);background-size:14px 14px,14px 14px,100% 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10%}
+.mbk-plate{background:#f4ecd9;color:#2a221b;border:1.2px solid #0c0907;outline:1px solid #f4ecd9;outline-offset:3px;padding:12px 12px 14px;width:86%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 0 0 4px #0c0907}
+.mbk-plate small{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#7a6a52}.mbk-plate b{font:400 26px/1 "Pinyon Script",Georgia,serif}.mbk-plate .tt{font-size:14px;line-height:1.15;margin-top:4px}.mbk-plate em{font-size:11px;color:#6a5a44}.mbk-plate em.sd{font-size:10px;color:#9a8a6e}.mbk-plate .mfl{background:#8a6a32;width:40%;height:1px;display:block}
+.mbk-det{background:rgba(0,0,0,.35);color:#f4ecd9;border:1px solid rgba(244,236,217,.4);border-radius:999px;padding:6px 12px;font:italic 12px Georgia,serif;cursor:pointer}
+.mbk-spark{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;background:#ffe3a0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:mbks 1s ease-out forwards}
+@keyframes mbks{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--d)*-1)) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.mbk-wrap,.mbk-cov{transition:none}}
+`;document.head.appendChild(st)}
+{const r2=render;render=function(){r2();fitCovers()}}
 {const v=$('.appver');if(v)v.textContent='Version 16'}
 render();
