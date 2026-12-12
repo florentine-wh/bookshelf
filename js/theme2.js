@@ -180,7 +180,8 @@ moodyDecor=function(){const sh=$('#shelves');if(!sh)return;
  while(i<kids.length){acc+=dens;let k=null;if(acc>=1){acc-=1;k=pickK(gOf(kids[i]),Math.min(110,R*.4),i>kids.length*.75)}
   const room=R-(k?mdW(k):0);let used2=0,j=i;while(j<kids.length&&(used2+W[j]<=room||j===i)){used2+=W[j];j++}
   const row={from:i,to:j,dec:[]};if(k)row.dec.push(k);
-  let gap=room-used2;while(gap>=90){const k2=pickK(gOf(kids[j-1]),gap,false);if(!k2)break;row.dec.push(k2);gap-=mdW(k2)}
+  const lastRow=j>=kids.length;if(lastRow)row.dec=row.dec.slice(0,1);/* the bottom shelf only fills up as more books arrive; spare pieces wait until then */
+  let gap=lastRow?0:room-used2;while(gap>=90){const k2=pickK(gOf(kids[j-1]),gap,false);if(!k2)break;row.dec.push(k2);gap-=mdW(k2)}
   plan.push(row);i=j}
  plan.forEach(r=>{const n=r.to-r.from;r.dec.forEach(k=>{const at=r.from+Math.floor(rnd()*n);const el=document.createElement('div');el.className='cell mdc';el.innerHTML=mdSvg(k);kids[at].after(el)})});
  /* last check on the real layout: any shelf still ending in a big gap gets a piece that fits it */
@@ -229,6 +230,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('.scene [data-fra
 .t-moody .scene .mfr{cursor:pointer;pointer-events:auto}.t-moody .scene svg{pointer-events:none}.t-moody .scene svg .mfr{pointer-events:auto}
 .t-moody .bk.m.unread::after{top:-3px;left:auto;right:3px;margin:0;width:8px;height:25px;clip-path:none;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 25'%3E%3Cpath d='M.6.5h6.8v23.6L4 20.6.6 24.1z' fill='%23b8495e' stroke='%230c0907' stroke-width='.8' stroke-linejoin='round'/%3E%3Cpath d='M.6.5h6.8v3.4H.6z' fill='%237d2638' stroke='%230c0907' stroke-width='.6'/%3E%3Cpath d='M2.4 6v13' stroke='%23e9a3b0' stroke-width='.7' opacity='.7'/%3E%3Cpath d='M4 16.6c-1-.8-1.8-1.4-1.8-2.2 0-.6.5-1 1-1 .4 0 .7.2.8.5.1-.3.4-.5.8-.5.5 0 1 .4 1 1 0 .8-.8 1.4-1.8 2.2z' fill='%23f3d9a8'/%3E%3C/svg%3E") no-repeat center/100% 100%}
 .t-moody .bk.flat.m.unread::after{top:auto;bottom:-11px;right:16px;height:16px;width:7px}
+.t-moody #now .reads{display:none}.t-moody #now{padding-bottom:22px}
 `;document.head.appendChild(st)}
 /* ---- open the book you're reading: set how far you are, and finish it with a little ceremony ---- */
 const MBMOOD=pc=>pc>=100?'The end':pc>=85?'The last chapters':pc>=60?'The plot thickens':pc>=45?'Halfway there':pc>=15?'Settling in':pc>0?'Just getting started':'Page one';
@@ -306,5 +308,78 @@ document.addEventListener('click',e=>{if(!isMoody())return;const f=e.target.clos
 @media (prefers-reduced-motion:reduce){.mbk-wrap,.mbk-cov{transition:none}}
 `;document.head.appendChild(st)}
 {const r2=render;render=function(){r2();fitCovers()}}
+/* ===== Version 20: the nightstand corner ===== */
+/* names for the three companions (tap a brass tag to rename them) */
+const PETS=()=>Object.assign({cow:'Hamish',cat:'Nyx',dragon:'Ember'},state.pets||{});
+const mTag=(k,cls)=>`<button type="button" class="mtag ${cls||''}" data-pet="${k}" aria-label="${esc(PETS()[k])}, tap to rename">${esc(PETS()[k])}</button>`;
+function petsEdit(){const P=PETS();open(`<button class="close" data-act="close" aria-label="Close">×</button><h2>Their names</h2><p class="fmsg">The highland cow by your nightstand, the cat asleep on your next book and the dragon on top of the bookcase.</p>
+ <div class="two"><label>Cow<input id="pn-cow" value="${esc(P.cow)}" maxlength="14"></label><label>Cat<input id="pn-cat" value="${esc(P.cat)}" maxlength="14"></label></div><label>Dragon<input id="pn-dragon" value="${esc(P.dragon)}" maxlength="14"></label>
+ <div class="row"><button class="btn pri" type="button" data-petsave="1">Save names</button></div>`)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pet]');if(t){e.stopPropagation();e.preventDefault();petsEdit();return}
+ if(e.target.closest('[data-petsave]')){state.pets={cow:$('#pn-cow').value.trim()||'Hamish',cat:$('#pn-cat').value.trim()||'Nyx',dragon:$('#pn-dragon').value.trim()||'Ember'};persist();shut();render()}},true);
+/* the window behind the cow shows a little preview of the reading-session scene for the book you're reading */
+function nsKey(){const R=state.books.filter(b=>b.st==='reading');const b=R[0];const g=b?subgenres(b)[0]:'cls';const xm=curSeason()==='christmas';return xm&&g==='cls'?'fireside':(MSC.BYG[g]||'fireside')}
+function nsGarland(x0,x1,y0){let R=23;const rnd=()=>(R=R*16807%2147483647)/2147483647;const F=['#1c3326','#24402f','#2d4d38','#173024'];const L=x1-x0;const yy=x=>y0+Math.sin((x-x0)/L*Math.PI*2)**2*6;let g='';
+ for(let x=x0;x<x1;x+=5)g+=MD.firBranch(x,yy(x)-1+rnd()*3,13+rnd()*6,(rnd()*40-20)+(rnd()<.5?0:180),F[(rnd()*4)|0]);
+ for(let x=x0+10,i=0;x<x1;x+=22,i++)g+=MD.glow(x,yy(x)+3,7,.55)+`<circle class="bulb" cx="${x}" cy="${(yy(x)+3).toFixed(1)}" r="1.6" fill="#ffe3a0" style="animation-delay:${(i*.41)%3.6}s"/>`;
+ return g+MD.orange(x0+L*.28,yy(x0+L*.28)+4,6)+MD.orange(x0+L*.78,yy(x0+L*.78)+4,6)}
+function frameRows(x,y,w,h,list){if(!list.length)return '';if(list.length<=3)return frameWall(x,y,w,h,list,'fwall');const n=Math.ceil(list.length/2);return frameWall(x,y,w,h*.48,list.slice(0,n),'fwall')+frameWall(x+w*.08,y+h*.54,w*.92,h*.46,list.slice(n),'fwall')}
+{const scPrev=scene;scene=function(empty){if(!isMoody())return scPrev(empty);const P=MD.P,{S}=MD;const se=curSeason(),xm=se==='christmas';
+ let win='';if(typeof MSC==='undefined'){if(!window._nsWait){window._nsWait=1;addEventListener('load',()=>render(),{once:true})}}else try{win=MSC.draw(nsKey(),1000,1000,se)}catch(e){}
+ const L=wallFrames();const fA=L.slice(0,Math.min(2,Math.ceil(L.length/3))),fB=L.slice(fA.length);
+ const right=xm?`<g transform="translate(380 230) scale(1.3)">${P.xtree()}</g><g transform="translate(366 230)">${XN.present(22,16,'#6e1622','#c9a55e')}</g><g transform="translate(389 230)">${XN.present(14,11,'#23382e','#e6d6b4')}</g>`
+  :`<g transform="translate(378 230) scale(1.05)">${P.monstera()}</g><g transform="translate(370 230)">${(se==='autumn'?P.pumpkins:se==='spring'?P.tulips:se==='winter'?P.lantern:P.stack)()}</g>`;
+ return `<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="nswin"><path d="M12 132V52a34 34 0 0 1 68 0v80z"/></clipPath></defs>
+ <circle class="lampglow" cx="318" cy="92" r="90" fill="url(#mdgl)" opacity=".55"/>
+ <g clip-path="url(#nswin)"><svg x="12" y="18" width="68" height="114" viewBox="250 180 500 800" preserveAspectRatio="xMidYMid slice">${win}</svg></g>
+ <path d="M12 132V52a34 34 0 0 1 68 0v80z" fill="none" stroke="#2b1d14" stroke-width="5"/><path d="M12 132V52a34 34 0 0 1 68 0v80z" fill="none" ${S}/><path d="M46 18v114M12 82h68" stroke="#2b1d14" stroke-width="3"/>
+ <path d="M4 14c10 0 14 30 10 60c-2 20 4 40 10 58h-18z" fill="#23382e" ${S}/><path d="M88 14c-10 0-14 30-10 60c2 20-4 40-10 58h18z" fill="#23382e" ${S}/><path d="M8 24c2 30 0 60 6 100M84 24c-2 30 0 60-6 100" stroke="#2c4630" stroke-width="2" fill="none"/><path d="M2 12h90" stroke="url(#mdbrass)" stroke-width="3"/><circle cx="2" cy="12" r="3" fill="url(#mdbrass)" ${S}/><circle cx="92" cy="12" r="3" fill="url(#mdbrass)" ${S}/>
+ <path d="M6 132h80l3 6H3z" fill="url(#mdwood)" ${S}/>
+ ${frameRows(98,6,48,56,fA)}${frameRows(258,4,138,80,fB)}
+ <path d="M112 146h244l-5 11H117z" fill="url(#mdwood)" ${S}/><rect x="122" y="157" width="224" height="52" fill="#4e3725" ${S}/>
+ <rect x="130" y="163" width="208" height="19" fill="#3a281b" ${S}/><rect x="130" y="186" width="208" height="19" fill="#3a281b" ${S}/>
+ ${xm?`<circle cx="176" cy="172.5" r="3.4" fill="url(#mdbrass)" ${S}/><circle cx="292" cy="172.5" r="3.4" fill="url(#mdbrass)" ${S}/>`:`<circle cx="234" cy="172.5" r="3.4" fill="url(#mdbrass)" ${S}/>`}<circle cx="234" cy="195.5" r="3.4" fill="url(#mdbrass)" ${S}/>
+ <path d="M126 209l-4 21h11l3-21M342 209l4 21h-11l-3-21" fill="#3a281b" ${S}/>
+ <g transform="translate(320 146)"><path d="M-18 0h36l-4-6h-28z" fill="url(#mdbrass)" ${S}/><path d="M-2 -6v-40h4v40z" fill="url(#mdbrass)" ${S}/><path d="M-32 -46c4-15 60-15 64 0l-6 6h-52z" fill="#2f5a43" ${S}/><path d="M-27 -48c6-8 48-8 54 0" stroke="#7fb08f" stroke-opacity=".6" fill="none"/><path d="M-25 -40h50" stroke="#ffe3a0" stroke-width="2.4" opacity=".9"/><path d="M14 -6v-10" stroke="#b8924e" stroke-width="1.2"/><circle cx="14" cy="-6" r="1.6" fill="#b8924e"/></g>
+ ${xm?nsGarland(114,354,156)+XN.stocking(176,176,'#6e1622')+XN.stocking(292,176,'#23382e')+`<g transform="translate(286 146)">${XN.cocoa()}</g><g transform="translate(262 146)">${XN.globe()}</g>`:`<g transform="translate(284 146)">${P.cup()}</g><g transform="translate(134 146) scale(.8)">${P.candlestick()}</g>`}
+ ${right}
+ <ellipse cx="44" cy="226" rx="42" ry="5" fill="#000" opacity=".35"/><path d="M6 224c0-10 16-14 38-14s38 4 38 14c0 5-16 7-38 7s-38-2-38-7z" fill="url(#tartan)" ${S}/><path d="M8 219c10 4 62 4 72 0" stroke="#0c0907" stroke-width=".8" opacity=".5" fill="none"/>
+ ${empty?`<g transform="translate(234 146)"><path d="M-26 -2c10-6 20-6 26 -2c6-4 16-4 26 2l-2 2h-48z" fill="#ece3cf" ${S}/><path d="M0 -4v4" stroke="#0c0907" stroke-width=".8"/><path d="M-1 -4l-2 10l3-3l3 3l-2-10" fill="#8a1f2a" ${S} stroke-width=".6"/></g>`:''}
+</svg>`}}
+/* more than one book on the go: the first stands on the book stand, the rest lie in a little stack next to the cow */
+function nsStack(){if(!isMoody())return;const sc=$('#now .scene');const tb=sc&&sc.querySelector('.tbooks');if(!tb)return;const F=[...tb.querySelectorAll('.mface')];tb.querySelectorAll('.facemore').forEach(x=>x.remove());
+ sc.querySelectorAll('.mstack').forEach(x=>x.remove());const R=state.books.filter(b=>b.st==='reading');const rest=R.filter(b=>!F[0]||b.id!==F[0].dataset.open);F.slice(1).forEach(f=>f.remove());
+ if(rest.length){sc.insertAdjacentHTML('beforeend',`<div class="mstack">${rest.slice(0,5).map((b,i)=>{const [col,ink]=mcol(b);const [g1]=subgenres(b);return `<button type="button" class="mly g-${g1}" data-mly="${esc(b.id)}" style="background-color:${col};color:${ink};margin-left:${(hash('ly'+b.id)%9)-4}px" aria-label="Open ${esc(b.t)}"><span class="tt">${esc(b.t)}</span></button>`}).reverse().join('')}${rest.length>5?`<i class="mlymore">+${rest.length-5}</i>`:''}</div>`)}
+ sc.querySelectorAll('.mtag.cowtag').forEach(x=>x.remove());sc.insertAdjacentHTML('beforeend',mTag('cow','cowtag'))}
+document.addEventListener('click',e=>{const l=e.target.closest('[data-mly]');if(!l)return;e.stopPropagation();const b=find(l.dataset.mly);if(b)mBookOpen(b)},true);
+/* the cat gets a ball of wool, and a name tag on the shelf edge */
+{const cc0=catCell;catCell=function(){let h=cc0();if(!h)return h;
+ const yarn=`<g class="cyarn"><path class="cthread" d="M42 -6c6 4 10 6 16 2" stroke="#b8495e" stroke-width="1" fill="none"/><g class="cball"><circle cx="64" cy="-9" r="9" fill="#b8495e" ${MD.S}/><path d="M56 -12c5-4 12-4 16 2M57 -5c4 3 10 3 14-1M60 -17c3 5 3 12 0 17M66 -18c-3 5-2 12 1 18" stroke="#7d2638" stroke-width=".9" fill="none"/><path d="M58 -13c3-2 6-3 9-2" stroke="#e9a3b0" stroke-width="1" fill="none"/></g></g>`;
+ h=h.replace('<g class="czz">',yarn+'<g class="czz">');return h.replace('</button></div>',`</button>${mTag('cat','cattag')}</div>`)}}
+/* the dragon's name on a little plate */
+{const rdn=renderDragon;renderDragon=function(){rdn();if(!isMoody())return;const d=$('#dragon');if(!d)return;d.querySelectorAll('.mtag').forEach(x=>x.remove());d.insertAdjacentHTML('beforeend',mTag('dragon','dragtag'))}}
+{const st=document.createElement('style');st.textContent=`
+.t-moody #now .tbooks{left:31%;right:29%}
+.t-moody .mstack{position:absolute;left:24.5%;bottom:3px;display:flex;flex-direction:column;align-items:flex-start;z-index:2}
+.t-moody .mly{display:block;width:64px;height:13px;border:1.1px solid #0c0907;border-radius:1px 3px 3px 1px;padding:0 4px;margin-top:-1px;font-size:7px;line-height:11px;text-align:center;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.25)}
+.t-moody .mly .tt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:7px}
+.t-moody .mlymore{font:italic 9px Georgia,serif;color:#cdbf9f;margin-top:2px}
+.t-moody .mtag{position:absolute;z-index:4;border:1px solid #0c0907;border-radius:2px;background:linear-gradient(#e0c27a,#a8843f);color:#1d1510;font:italic 600 9px/1 Georgia,serif;padding:2px 6px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25),0 1px 0 #0c0907;cursor:pointer;white-space:nowrap}
+.t-moody .mtag.cowtag{left:7%;bottom:-3px}
+.t-moody .mtag.cattag{left:40px;bottom:-2px;font-size:8px}
+.t-moody .cell.mcat{position:relative}
+.t-moody #dragon{position:relative}.t-moody .mtag.dragtag{right:12%;bottom:4px;font-size:8px}
+.t-moody .cow{z-index:3}
+.t-moody .cow svg{animation:cowbreath 4.6s ease-in-out infinite;transform-origin:50% 96%}
+@keyframes cowbreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.028)}}
+html.t-moody body:not(.cowon) .cow .cowhead{animation:cowlook 11s ease-in-out infinite}
+@keyframes cowlook{0%,30%,100%{transform:rotate(0)}38%,48%{transform:rotate(-8deg)}56%{transform:rotate(0)}66%,72%{transform:rotate(6deg) translateY(-1px)}80%{transform:rotate(0)}}
+.t-moody .upcat .cball{transform-box:fill-box;transform-origin:50% 50%;animation:yarnroll 6s ease-in-out infinite}
+@keyframes yarnroll{0%,60%,100%{transform:translateX(0) rotate(0)}68%{transform:translateX(-5px) rotate(-50deg)}78%{transform:translateX(3px) rotate(30deg)}86%{transform:translateX(0) rotate(0)}}
+.t-moody .upcat .ctail{transform-box:fill-box;transform-origin:0 100%;animation:tailbat 6s ease-in-out infinite}
+@keyframes tailbat{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(-16deg)}70%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.t-moody .cow svg,html.t-moody .cow .cowhead,.t-moody .upcat .cball,.t-moody .upcat .ctail{animation:none}}
+`;document.head.appendChild(st)}
+{const r3=render;render=function(){r3();nsStack()}}
 {const v=$('.appver');if(v)v.textContent='Version 16'}
 render();

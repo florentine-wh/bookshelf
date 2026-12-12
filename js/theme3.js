@@ -48,7 +48,7 @@ function mApplyScene(restartSound){const I=MSC.INFO[AMB.mkey];const m=MSOUND[I.s
   ambTick();ambPeek();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{wakeL=l}).catch(()=>{})}catch(e){}}}
 /* sound on/off inside a moody session uses the scene's own soundscape */
 document.addEventListener('click',e=>{if(e.target.id!=='ambsnd'||!$('#amb').classList.contains('mamb'))return;setTimeout(()=>{$('#ambsnd').textContent=AMB.on?'Sound on':'Sound off';if(AMB.on&&AMB.out){const m=MSOUND[MSC.INFO[AMB.mkey].snd];audioStart(m,AMB.season);mExtraSound(m.x)}},0)});
-{const v=$('.appver');if(v)v.textContent='Version 19'}
+{const v=$('.appver');if(v)v.textContent='Version 20'}
 /* let Spotify keep playing alongside the scene: our sounds mix instead of taking over (iPhone), and tapping Spotify turns the scene's own sound off */
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 /* the Spotify button opens the Spotify app itself (the web player inside the app often won't play on a phone), and the scene's own
