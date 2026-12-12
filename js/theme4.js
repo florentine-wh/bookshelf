@@ -1,5 +1,5 @@
 /* Version 22-23: (1) Classic is now the Moody library's flat, illustrated shelf in a light version: honey oak, a cream
-   sprig wallpaper, pastel spines, eucalyptus, the whimsical pieces, a light nightstand. For now only in Florentine's version.
+   sprig wallpaper, pastel spines, eucalyptus, the whimsical pieces, a light nightstand. In every version since Version 25 (the friends' one has no whisky).
    (2) A third shelf look, "Dark academia": the Moody library in oxblood, academic green and midnight leather with
    gilt bands, dark floral wallpaper, brass plates, a library ladder, more candles and a more magical dragon.
    (3) Each look has trinkets of its own. Loaded last. */
@@ -120,5 +120,5 @@ function looksSwap(mode){for(const g in MDBY){let L=MOODY0.by[g].slice();if(mode
 /* ---- hook into rendering ---- */
 {const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
  const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');r4();acadDress()}}
-{const v=$('.appver');if(v)v.textContent='Version 24'}
+{const v=$('.appver');if(v)v.textContent='Version 25'}
 window._boot=0;render();document.documentElement.classList.add('rdy');

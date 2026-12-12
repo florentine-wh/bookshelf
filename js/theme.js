@@ -2,8 +2,8 @@
    romance sub-genre and whose top/bottom ornaments show the second one, silver letter plates. Loaded last. */
 const THEMES={moody:'Moody library',classic:'Classic'};
 const lookNow=()=>state.theme||(window.SHELF&&SHELF.cabinet?'moody':'classic');
-/* Classic is drawn with the Moody library's flat, illustrated shelves in a lighter version (Florentine's version for now) */
-const themeNow=()=>{const t=lookNow();return t==='classic'&&!window._noRich&&window.SHELF&&SHELF.cabinet?'moody':t};
+/* Classic is drawn with the Moody library's flat, illustrated shelves in a lighter version, in every version of the app */
+const themeNow=()=>{const t=lookNow();return t==='classic'&&!window._noRich?'moody':t};
 /* ---- sub-genres ---- */
 const SUBG={fan:'Romantasy',dark:'Dark / mafia',cosy:'Small-town',com:'Rom-com',sport:'Sports',hist:'Historical',west:'Western',cls:'Other'};
 const GKW={
