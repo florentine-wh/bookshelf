@@ -47,6 +47,7 @@
 <script src="js/extras.js"></script>
 <script src="js/frames.js"></script>
 <script src="js/app.js"></script>
+<script>/* while the app starts, only the last file draws the shelf: skip the in-between redraws */window._boot=1;{const r=render;render=function(){if(window._boot)return;return r.apply(this,arguments)}}</script>
 <script src="js/more.js"></script>
 <script src="js/more2.js"></script>
 <script src="js/theme.js"></script>
