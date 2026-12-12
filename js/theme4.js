@@ -1,4 +1,4 @@
-/* Version 22: (1) Classic is now the Moody library's flat, illustrated shelf in a light version: honey oak, a cream
+/* Version 22-23: (1) Classic is now the Moody library's flat, illustrated shelf in a light version: honey oak, a cream
    sprig wallpaper, pastel spines, eucalyptus, the whimsical pieces, a light nightstand. For now only in Florentine's version.
    (2) A third shelf look, "Dark academia": the Moody library in oxblood, academic green and midnight leather with
    gilt bands, dark floral wallpaper, brass plates, a library ladder, more candles and a more magical dragon.
@@ -19,13 +19,18 @@ const MOODY0={pal:MPAL.slice(),ink:MINK.slice(),by:JSON.parse(JSON.stringify(MDB
  let bg='';for(const ss of document.styleSheets){let R;try{R=ss.cssRules}catch(e){continue}for(const r of R)if(r.selectorText==='.t-moody .shelves'&&r.style.backgroundImage)bg=r.style.backgroundImage}
  const url=`url("data:image/svg+xml,${encodeURIComponent(flor.replace(/\n/g,''))}")`;bg=bg?bg.replace(/url\("[^"]*"\)/,url):url;
  const st=document.createElement('style');st.textContent=`
-html.t-acad .shelves{background-color:#121614!important;background-image:${bg}!important}
+html.t-acad .shelves{background-color:#121614!important;--acbg:${bg};background-image:${bg}!important}
+/* carved woodwork: an acanthus frieze under the crown, egg-and-dart on every shelf edge, rope-twist posts and a scalloped base */
+html.t-acad .shelves{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='202'%3E%3Cg transform='translate(0 186)'%3E%3Cpath d='M0 1.2h22M0 11.8h22' stroke='%2324170e' stroke-width='.9'/%3E%3Cellipse cx='11' cy='6.5' rx='4.2' ry='3.9' fill='%233a2618' stroke='%2324170e' stroke-width='.9'/%3E%3Cpath d='M8.6 4.6q2.4-1.6 4.8 0' stroke='%237a5638' stroke-width='.7' fill='none'/%3E%3Cpath d='M0 3.2v6.6M22 3.2v6.6' stroke='%2324170e' stroke-width='1.1'/%3E%3Cpath d='M-1.6 4l1.6 4.4l1.6-4.4M20.4 4l1.6 4.4l1.6-4.4' fill='%2324170e'/%3E%3C/g%3E%3C/svg%3E"),var(--acbg)!important;background-position:0 6px,0 6px,0 0!important}
+html.t-acad .case{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='10'%3E%3Cpath d='M0 0l8 5M0 5l8 5M0 -5l8 5' stroke='%2324170e' stroke-width='1.6'/%3E%3Cpath d='M0 1.4l8 5M0 6.4l8 5M0 -3.6l8 5' stroke='%237a5638' stroke-width='.5' opacity='.8'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='10'%3E%3Cpath d='M0 0l8 5M0 5l8 5M0 -5l8 5' stroke='%2324170e' stroke-width='1.6'/%3E%3Cpath d='M0 1.4l8 5M0 6.4l8 5M0 -3.6l8 5' stroke='%237a5638' stroke-width='.5' opacity='.8'/%3E%3C/svg%3E"),linear-gradient(90deg,#2a1c12,#34241a 6%,#33231a 50%,#34241a 94%,#2a1c12)!important;background-size:8px 10px,8px 10px,auto!important;background-repeat:repeat-y,repeat-y,no-repeat!important;background-position:2px 0,calc(100% - 2px) 0,0 0!important}
+html.t-acad .case::before{content:'';position:absolute;left:12px;right:12px;top:24px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='16'%3E%3Cpath d='M0 .8h56M0 15.2h56' stroke='%2324170e' stroke-width='1'/%3E%3Cpath d='M2 8c0-4 5-6 8-3c2 2 0 5-2 4c-1.5-.6-1-2.4.4-2.2M30 8c0-4 5-6 8-3c2 2 0 5-2 4c-1.5-.6-1-2.4.4-2.2' stroke='%2324170e' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M10 8c4 0 6 4 10 4s6-4 10-4M38 8c4 0 6 4 10 4s6-4 10-4' stroke='%2324170e' stroke-width='1.1' fill='none'/%3E%3Cpath d='M18 6.5c1.5-3 4.5-3 6 0c-1.8 1-4.2 1-6 0zM46 6.5c1.5-3 4.5-3 6 0c-1.8 1-4.2 1-6 0z' fill='%2324170e'/%3E%3Cpath d='M3 7c1-2.4 3.5-3 5-2M31 7c1-2.4 3.5-3 5-2' stroke='%237a5638' stroke-width='.6' fill='none'/%3E%3C/svg%3E") repeat-x center/56px 16px;pointer-events:none;z-index:0}
+html.t-acad .case::after{content:'';position:absolute;left:12px;right:12px;bottom:1px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='10'%3E%3Cpath d='M0 1h18' stroke='%2324170e' stroke-width='1'/%3E%3Cpath d='M1 2q8 10 16 0' fill='%233a2618' stroke='%2324170e' stroke-width='1'/%3E%3Cpath d='M4 3.5q5 5 10 0' stroke='%237a5638' stroke-width='.6' fill='none'/%3E%3C/svg%3E") repeat-x center/18px 10px;pointer-events:none}
 html.t-acad .bk.m:not(.flat){background-image:linear-gradient(90deg,#0000 16%,#ffffff12 16% 28%,#0000 28% 80%,#00000038 80%),linear-gradient(to bottom,#0000 15%,#c9a55eaa 15% 15.7%,#0000 15.7% 16.9%,#c9a55eaa 16.9% 17.6%,#0000 17.6% 82.4%,#c9a55eaa 82.4% 83.1%,#0000 83.1% 84.3%,#c9a55eaa 84.3% 85%,#0000 85%)}
 html.t-acad .bk.m.flat{background-image:linear-gradient(#ffffff10,#0000 40%,#00000030),linear-gradient(90deg,#0000 12%,#c9a55e99 12% 13%,#0000 13% 87%,#c9a55e99 87% 88%,#0000 88%)}
 html.t-acad .plate svg{filter:sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(.92)}
 html.t-acad .case{position:relative}
-.aladder{position:absolute;right:2.5%;top:52px;width:40px;height:420px;pointer-events:none;z-index:5;transform:rotate(5deg);transform-origin:top center}
-.arail{position:absolute;left:14px;right:14px;top:44px;height:7px;pointer-events:none;z-index:5;border:1px solid #0c0907;border-radius:4px;background:linear-gradient(#f0d58a,#a8843f 60%,#6b5228)}
+.aladder{position:absolute;right:7px;top:47px;bottom:10px;width:30px;pointer-events:none;z-index:2;border-left:5px solid #4a3020;border-right:5px solid #4a3020;border-radius:3px;box-shadow:-1.2px 0 0 #0c0907,1.2px 0 0 #0c0907,inset 1.2px 0 0 #0c0907,inset -1.2px 0 0 #0c0907;background:repeating-linear-gradient(to bottom,#0000 0 27px,#0c0907 27px 28px,#5a3c26 28px 32px,#0c0907 32px 33px)}\n.aladder::before,.aladder::after{content:'';position:absolute;left:-8px;right:-8px;height:9px}\n.aladder::before{top:-6px;background:radial-gradient(circle at 5px 4px,#e6c77a 0 3px,#0c0907 3.2px 4px,#0000 4.2px),radial-gradient(circle at calc(100% - 5px) 4px,#e6c77a 0 3px,#0c0907 3.2px 4px,#0000 4.2px)}\n.aladder::after{bottom:-7px;background:radial-gradient(circle at 5px 4px,#2a2420 0 3.2px,#c9a55e 3.4px 4.2px,#0c0907 4.4px 5px,#0000 5.2px),radial-gradient(circle at calc(100% - 5px) 4px,#2a2420 0 3.2px,#c9a55e 3.4px 4.2px,#0c0907 4.4px 5px,#0000 5.2px)}\nhtml.t-acad .shelves{padding-right:42px!important}
+.arail{position:absolute;left:14px;right:14px;top:44px;height:7px;pointer-events:none;z-index:3;border:1px solid #0c0907;border-radius:4px;background:linear-gradient(#f0d58a,#a8843f 60%,#6b5228)}
 .dmagic{position:absolute;inset:-30px -20px 0 -30px;width:calc(100% + 50px);height:calc(100% + 30px);pointer-events:none;overflow:visible}
 .dmagic .sp{animation:dmtw 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes dmtw{0%,100%{opacity:.25;transform:scale(.6) translateY(0)}50%{opacity:1;transform:scale(1.1) translateY(-4px)}}
@@ -33,10 +38,8 @@ html.t-acad .case{position:relative}
 .dmagic .tome{animation:dmbob 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes dmbob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(3deg)}}
 .dmagic .runes{animation:dmglow 3s ease-in-out infinite alternate}@keyframes dmglow{from{opacity:.45}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.dmagic *{animation:none!important}}`;document.head.appendChild(st)}
-/* the library ladder on a brass rail */
-const LADDER=`<svg class="aladder" viewBox="0 0 46 420" preserveAspectRatio="none" aria-hidden="true"><path d="M8 4v408M38 4v408" stroke="#3a2618" stroke-width="6" stroke-linecap="round"/><path d="M8 4v408M38 4v408" stroke="#0c0907" stroke-width="1.2" fill="none" transform="translate(-3 0)"/><path d="M8 4v408M38 4v408" stroke="#6b4a30" stroke-width="1.4" fill="none" transform="translate(1 0)"/>
-${Array.from({length:12},(_,i)=>`<rect x="8" y="${30+i*33}" width="30" height="5" rx="1.5" fill="#4e3422" stroke="#0c0907" stroke-width="1"/>`).join('')}
-<path d="M5 2q3-10 8-4M41 2q-3-10-8-4" stroke="#c9a55e" stroke-width="3" fill="none"/><circle cx="8" cy="414" r="5" fill="#c9a55e" stroke="#0c0907"/><circle cx="38" cy="414" r="5" fill="#c9a55e" stroke="#0c0907"/></svg>`;
+/* the library ladder: it runs on the brass rail down the whole bookcase, in its own lane beside the books */
+const LADDER='<i class="aladder" aria-hidden="true"></i>';
 /* a more magical dragon: a floating spellbook, glowing runes under the hoard and drifting stars */
 const DMAGIC=()=>{const star=(x,y,r,d,c)=>`<path class="sp" style="animation-delay:${d}s" d="M${x} ${y-r}l${r*.28} ${r*.72}l${r*.72} ${r*.28}l${-r*.72} ${r*.28}l${-r*.28} ${r*.72}l${-r*.28} ${-r*.72}l${-r*.72} ${-r*.28}l${r*.72} ${-r*.28}z" fill="${c}"/>`;
  return `<svg class="dmagic" viewBox="-30 -30 240 130" aria-hidden="true"><defs><radialGradient id="dmg"><stop offset="0" stop-color="#9fd8ff" stop-opacity=".55"/><stop offset="1" stop-color="#7a5cff" stop-opacity="0"/></radialGradient></defs>
@@ -46,10 +49,7 @@ const DMAGIC=()=>{const star=(x,y,r,d,c)=>`<path class="sp" style="animation-del
  ${star(60,8,2.6,.4,'#ffe9a8')}${star(124,-12,2,1.2,'#cfe2ff')}${star(200,20,2.2,2,'#ffe9a8')}${star(96,64,1.8,2.8,'#cfe2ff')}</svg>`};
 function acadDress(){const on=isAcad();document.documentElement.classList.toggle('t-acad',on);
  const cs=$('.case');if(cs){cs.querySelectorAll('.aladder,.arail').forEach(x=>x.remove());if(on){cs.insertAdjacentHTML('beforeend','<i class="arail"></i>'+LADDER);
-  /* the ladder reaches from the rail down to the second shelf, sized to the shelves as they are laid out now */
-  const sh=$('#shelves');const cr=cs.getBoundingClientRect();const tops=[...new Set([...sh.children].map(c=>Math.round(c.getBoundingClientRect().bottom)))].sort((a,b)=>a-b);
-  const rail=cs.querySelector('.arail'),lad=cs.querySelector('.aladder');const rt=rail.getBoundingClientRect().top-cr.top;const b2=(tops[1]||tops[0]||cr.top+400)-cr.top+10;
-  lad.style.top=(rt-4)+'px';lad.style.height=Math.max(160,b2-rt+4)+'px'}}
+}}
  const d=$('#dragon');if(d){d.querySelectorAll('.dmagic').forEach(x=>x.remove());if(on)d.insertAdjacentHTML('beforeend',DMAGIC())}}
 {const rd=renderDragon;renderDragon=function(){rd();if(isAcad()){const d=$('#dragon');if(d&&!d.querySelector('.dmagic'))d.insertAdjacentHTML('beforeend',DMAGIC())}}}
 /* ---- the shelf-look picker gains Dark academia (stored as the Moody library with an academia variant) ---- */
@@ -109,8 +109,16 @@ function looksSwap(mode){for(const g in MDBY){let L=MOODY0.by[g].slice();if(mode
 /* Classic letters in deep colours (forest green, plum, burgundy, navy, walnut, teal) instead of black */
 {const LINK=['#24452e','#43285a','#6a1b2c','#1d3550','#4e2f18','#1f4547'];const m0=mcol;mcol=function(b){const r=m0(b);if(render._m!=='c')return r;const [c,,h]=r;
  const pref=LINK[(h>>>7)%LINK.length];const opts=[pref,...LINK.filter(x=>x!==pref),'#fbf6ea','#f3e6c8'];const ink=opts.find(x=>cr(x,c)>=3.8)||opts.sort((x,y)=>cr(y,c)-cr(x,c))[0];return [c,ink,h]}}
+/* ---- picture frames: one to start and one more for every 100 books, and every earned frame can be hung ---- */
+{const fe0=frameEdit;frameEdit=function(id){if(id==='new'&&isMoody()){const F=state.frames||[];if(F.length>=mEarned()){framesList();return}
+  if(F.length>=framesEarned()){state.frames=F.slice(0,Math.max(0,framesEarned()-1));try{return fe0(id)}finally{state.frames=F}}}return fe0(id)}}
+{const fl4=framesList;framesList=function(){if(!isMoody())return fl4();framesSeed();const E=mEarned(),F=state.frames,left=Math.max(0,E-F.length);
+ open(`<button class="close" data-act="close" aria-label="Close">×</button><h2>Picture frames</h2>
+ <p class="fmsg">You get one frame to start and another for every 100 books on your shelf. You've earned <b>${E}</b> and hung <b>${F.length}</b>${left?`, so <b>${left}</b> ${left===1?'is':'are'} waiting to be hung`:''}. Your next frame comes at ${E*100} books.</p>
+ <div class="fgal">${F.map(f=>`<button type="button" class="fcard" data-fedit="${esc(f.id)}">${frameSVG(f,{noattr:1,u:'g'+f.id})}<span>${esc(f.cap||(f.sc==='photo'?'Your photo':SCENES[f.sc]?.n||''))}</span></button>`).join('')}
+ ${left?`<button type="button" class="fcard fnew" data-fedit="new">${frameSVG(EMPTYF,{noattr:1,u:'gnew'})}<span>Fill a new frame</span></button>`:''}</div>`)}}
 /* ---- hook into rendering ---- */
 {const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
  const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');r4();acadDress()}}
-{const v=$('.appver');if(v)v.textContent='Version 22'}
+{const v=$('.appver');if(v)v.textContent='Version 23'}
 render();document.documentElement.classList.add('rdy');
