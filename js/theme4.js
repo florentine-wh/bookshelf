@@ -117,8 +117,22 @@ function looksSwap(mode){for(const g in MDBY){let L=MOODY0.by[g].slice();if(mode
  <p class="fmsg">You get one frame to start and another for every 100 books on your shelf. You've earned <b>${E}</b> and hung <b>${F.length}</b>${left?`, so <b>${left}</b> ${left===1?'is':'are'} waiting to be hung`:''}. Your next frame comes at ${E*100} books.</p>
  <div class="fgal">${F.map(f=>`<button type="button" class="fcard" data-fedit="${esc(f.id)}">${frameSVG(f,{noattr:1,u:'g'+f.id})}<span>${esc(f.cap||(f.sc==='photo'?'Your photo':SCENES[f.sc]?.n||''))}</span></button>`).join('')}
  ${left?`<button type="button" class="fcard fnew" data-fedit="new">${frameSVG(EMPTYF,{noattr:1,u:'gnew'})}<span>Fill a new frame</span></button>`:''}</div>`)}}
+/* ---- a round button above "+ Log a book" that jumps to the bottom of the shelf, or back up to the top ---- */
+{const st=document.createElement('style');st.textContent=`
+.jump{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;width:50px;height:50px;border-radius:50%;border:1.5px solid #c99b49;background:#2a211b;color:#e9c77e;box-shadow:0 6px 16px #0008;display:grid;place-items:center;cursor:pointer;opacity:0;transform:translateY(10px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
+.jump.on{opacity:1;transform:none;pointer-events:auto}.jump svg{width:22px;height:22px;transition:transform .25s}.jump.up svg{transform:rotate(180deg)}
+html.t-light .jump{background:#f3ead8;color:#6a1b2c;border-color:#b0865a}
+@media(min-width:761px){.jump{bottom:calc(24px + env(safe-area-inset-bottom,0px))}}`;document.head.appendChild(st);
+ const b=document.createElement('button');b.type='button';b.className='jump';b.id='jump';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(b);
+ const where=()=>{const c=$('.case');if(!c)return null;const r=c.getBoundingClientRect();return {r,H:innerHeight}};
+ let tk=0;const upd=()=>{tk=0;const w=where();if(!w)return;const {r,H}=w;const inShelf=r.top<H*.6&&r.bottom>H*.4&&r.height>H*1.3;const up=r.top<-(r.height-H)/2;
+  b.classList.toggle('on',inShelf);b.classList.toggle('up',up);b.setAttribute('aria-label',up?'Jump to the top of the shelf':'Jump to the bottom of the shelf')};
+ addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',()=>{if(!tk)tk=requestAnimationFrame(upd)});
+ b.addEventListener('click',()=>{const w=where();if(!w)return;const {r,H}=w;const y=b.classList.contains('up')?scrollY+r.top-90:scrollY+r.bottom-H+30;
+  const smooth=!matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'})});
+ setTimeout(upd,300)}
 /* ---- hook into rendering ---- */
 {const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
  const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');r4();acadDress()}}
-{const v=$('.appver');if(v)v.textContent='Version 25'}
+{const v=$('.appver');if(v)v.textContent='Version 26'}
 window._boot=0;render();document.documentElement.classList.add('rdy');
