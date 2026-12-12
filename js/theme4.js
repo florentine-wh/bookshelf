@@ -120,5 +120,5 @@ function looksSwap(mode){for(const g in MDBY){let L=MOODY0.by[g].slice();if(mode
 /* ---- hook into rendering ---- */
 {const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
  const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');r4();acadDress()}}
-{const v=$('.appver');if(v)v.textContent='Version 23'}
-render();document.documentElement.classList.add('rdy');
+{const v=$('.appver');if(v)v.textContent='Version 24'}
+window._boot=0;render();document.documentElement.classList.add('rdy');
