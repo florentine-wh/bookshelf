@@ -350,25 +350,27 @@ function frameRows(x,y,w,h,list){if(!list.length)return '';if(list.length<=3)ret
 function nsStack(){if(!isMoody())return;const sc=$('#now .scene');const tb=sc&&sc.querySelector('.tbooks');if(!tb)return;const F=[...tb.querySelectorAll('.mface')];tb.querySelectorAll('.facemore').forEach(x=>x.remove());
  sc.querySelectorAll('.mstack').forEach(x=>x.remove());const R=state.books.filter(b=>b.st==='reading');const rest=R.filter(b=>!F[0]||b.id!==F[0].dataset.open);F.slice(1).forEach(f=>f.remove());
  if(rest.length){sc.insertAdjacentHTML('beforeend',`<div class="mstack">${rest.slice(0,5).map((b,i)=>{const [col,ink]=mcol(b);const [g1]=subgenres(b);return `<button type="button" class="mly g-${g1}" data-mly="${esc(b.id)}" style="background-color:${col};color:${ink};margin-left:${(hash('ly'+b.id)%9)-4}px" aria-label="Open ${esc(b.t)}"><span class="tt">${esc(b.t)}</span></button>`}).reverse().join('')}${rest.length>5?`<i class="mlymore">+${rest.length-5}</i>`:''}</div>`)}
- sc.querySelectorAll('.mtag.cowtag').forEach(x=>x.remove());sc.insertAdjacentHTML('beforeend',mTag('cow','cowtag'))}
+ sc.querySelectorAll('.mtag').forEach(x=>x.remove())}
 document.addEventListener('click',e=>{const l=e.target.closest('[data-mly]');if(!l)return;e.stopPropagation();const b=find(l.dataset.mly);if(b)mBookOpen(b)},true);
 /* the cat gets a ball of wool, and a name tag on the shelf edge */
 {const cc0=catCell;catCell=function(){let h=cc0();if(!h)return h;
  const yarn=`<g class="cyarn"><path class="cthread" d="M42 -6c6 4 10 6 16 2" stroke="#b8495e" stroke-width="1" fill="none"/><g class="cball"><circle cx="64" cy="-9" r="9" fill="#b8495e" ${MD.S}/><path d="M56 -12c5-4 12-4 16 2M57 -5c4 3 10 3 14-1M60 -17c3 5 3 12 0 17M66 -18c-3 5-2 12 1 18" stroke="#7d2638" stroke-width=".9" fill="none"/><path d="M58 -13c3-2 6-3 9-2" stroke="#e9a3b0" stroke-width="1" fill="none"/></g></g>`;
- h=h.replace('<g class="czz">',yarn+'<g class="czz">');return h.replace('</button></div>',`</button>${mTag('cat','cattag')}</div>`)}}
+ return h.replace('<g class="czz">',yarn+'<g class="czz">').replace('Wake the cat','Wake '+esc(PETS().cat))}}
 /* the dragon's name on a little plate */
-{const rdn=renderDragon;renderDragon=function(){rdn();if(!isMoody())return;const d=$('#dragon');if(!d)return;d.querySelectorAll('.mtag').forEach(x=>x.remove());d.insertAdjacentHTML('beforeend',mTag('dragon','dragtag'))}}
+/* names live where you meet them: in the card that opens when you tap each one, and under "Names" in the footer */
+{const cc1=catCard;catCard=function(){cc1();if(!isMoody())return;const m=$('#panel .fmsg');if(m&&upNext())m.textContent=PETS().cat+' is curled up on your next book'}}
+{const cf0=cowForm;cowForm=function(){cf0();if(!isMoody())return;const p=$('#panel');if(p&&!p.querySelector('.mname'))(p.querySelector('h2')||p.firstElementChild).insertAdjacentHTML('beforebegin',`<p class="fmsg mname">${esc(PETS().cow)} is settling in to read with you</p>`)}}
+document.addEventListener('click',e=>{if(!isMoody()||!e.target.closest('#dragon'))return;setTimeout(()=>{const b=$('#dbub');if(b&&!b.hidden&&!b.querySelector('.dname'))b.insertAdjacentHTML('afterbegin',`<b class="dname">${esc(PETS().dragon)}</b>`)},40)});
+{const f=$('#frames');if(f&&!$('#mnames'))f.insertAdjacentHTML('afterend',' <span class="mnsep">·</span> <button class="lnk" id="mnames" type="button">Names</button>')}
+document.addEventListener('click',e=>{if(e.target.closest('#mnames'))petsEdit()});
 {const st=document.createElement('style');st.textContent=`
 .t-moody #now .tbooks{left:31%;right:29%}
 .t-moody .mstack{position:absolute;left:24.5%;bottom:3px;display:flex;flex-direction:column;align-items:flex-start;z-index:2}
 .t-moody .mly{display:block;width:64px;height:13px;border:1.1px solid #0c0907;border-radius:1px 3px 3px 1px;padding:0 4px;margin-top:-1px;font-size:7px;line-height:11px;text-align:center;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.25)}
 .t-moody .mly .tt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:7px}
 .t-moody .mlymore{font:italic 9px Georgia,serif;color:#cdbf9f;margin-top:2px}
-.t-moody .mtag{position:absolute;z-index:4;border:1px solid #0c0907;border-radius:2px;background:linear-gradient(#e0c27a,#a8843f);color:#1d1510;font:italic 600 9px/1 Georgia,serif;padding:2px 6px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25),0 1px 0 #0c0907;cursor:pointer;white-space:nowrap}
-.t-moody .mtag.cowtag{left:7%;bottom:-3px}
-.t-moody .mtag.cattag{left:40px;bottom:-2px;font-size:8px}
-.t-moody .cell.mcat{position:relative}
-.t-moody #dragon{position:relative}.t-moody .mtag.dragtag{right:12%;bottom:4px;font-size:8px}
+.t-moody #dbub .dname{display:block;font:italic 600 13px Georgia,serif;color:#c9a55e;margin-bottom:2px}
+html:not(.t-moody) #mnames,html:not(.t-moody) .mnsep{display:none}
 .t-moody .cow{z-index:3}
 .t-moody .cow svg{animation:cowbreath 4.6s ease-in-out infinite;transform-origin:50% 96%}
 @keyframes cowbreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.028)}}
