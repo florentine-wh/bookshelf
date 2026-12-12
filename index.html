@@ -3,7 +3,8 @@
 <title>Bookshelf</title><meta name="theme-color" content="#1b1611"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bookshelf">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style><style>/* hide the shelf and nightstand until the last look has been drawn, so the old one never flashes */#now,.case{opacity:0;animation:rdyshow .3s 2.5s forwards}html.rdy #now,html.rdy .case{opacity:1;animation:none;transition:opacity .25s}@keyframes rdyshow{to{opacity:1}}</style>
+</head><body>
 
 <meta data-k name="claude:viewport-fit-sides" content="cover">
 <link data-k rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,6 +54,7 @@
 <script src="js/theme2.js"></script>
 <script src="js/scenes-moody.js"></script>
 <script src="js/theme3.js"></script>
+<script src="js/theme4.js"></script>
 
 
 </body></html>
