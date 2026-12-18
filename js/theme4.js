@@ -131,8 +131,31 @@ html.t-light .jump{background:#f3ead8;color:#6a1b2c;border-color:#b0865a}
  b.addEventListener('click',()=>{const w=where();if(!w)return;const {r,H}=w;const y=b.classList.contains('up')?scrollY+r.top-90:scrollY+r.bottom-H+30;
   const smooth=!matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'})});
  setTimeout(upd,300)}
+/* ---- switching between All / To read / Reading / Finished / Wishlist clears the search, so every book shows again ---- */
+{const st=$('#stat');if(st)st.addEventListener('click',e=>{if(!e.target.closest('button')||!ui.q)return;ui.q='';const q=$('#q');if(q)q.value=''},true)}
+/* ---- Android: the back button closes a book card, the opened book or the reading scene instead of leaving the app ---- */
+{let popping=0;const o0=open;open=function(h,id){const was=$('#sheet').hidden;o0(h,id);if(was)try{history.pushState({bs:'sheet'},'')}catch(e){}};
+ const s0=shut;shut=function(){s0();if(!popping&&history.state&&history.state.bs==='sheet')try{history.back()}catch(e){}};
+ const m0=mBookOpen;mBookOpen=function(b){const was=!$('#mbk');m0(b);if(was&&$('#mbk'))try{history.pushState({bs:'book'},'')}catch(e){}};
+ addEventListener('popstate',()=>{popping=1;try{if($('#mbk')){dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))}else if(!$('#sheet').hidden){shut()}else{const a=$('#amb');if(a&&!a.hidden){const h=$('#ambhide');if(h)h.click()}}}finally{popping=0}})}
+/* ---- barcode scanning with the camera where the phone's browser can read barcodes (Chrome on Android) ---- */
+{const can='BarcodeDetector' in window&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
+ const st=document.createElement('style');st.textContent=`.scanb{white-space:nowrap}.scanov{position:fixed;inset:0;z-index:60;background:#000d;display:grid;place-items:center;padding:20px}
+.scanbox{position:relative;width:min(92vw,420px);aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 10px 40px #000a}
+.scanbox video{width:100%;height:100%;object-fit:cover}.scanbox i{position:absolute;left:12%;right:12%;top:38%;height:24%;border:2px solid #e9c77e;border-radius:10px;box-shadow:0 0 0 999px #0006}
+.scanov p{color:#f3ead8;text-align:center;margin:14px 0 0;font-size:15px}.scanov .btn{margin-top:12px}`;document.head.appendChild(st);
+ async function scan(){let det;try{const f=await BarcodeDetector.getSupportedFormats();det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e'].filter(x=>f.includes(x))})}catch(e){return}
+  const ov=document.createElement('div');ov.className='scanov';ov.innerHTML='<div><div class="scanbox"><video playsinline muted autoplay></video><i></i></div><p>Point the camera at the barcode on the back of the book</p><p><button class="btn" type="button">Cancel</button></p></div>';document.body.appendChild(ov);
+  let stream,done=0;const stop=()=>{done=1;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}ov.remove()};ov.querySelector('button').onclick=stop;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(e){ov.querySelector('p').textContent='The camera could not be opened. Allow camera access for this app, or type the ISBN instead.';return}
+  const v=ov.querySelector('video');v.srcObject=stream;await v.play().catch(()=>{});
+  const tick=async()=>{if(done)return;try{const r=await det.detect(v);const c=r.find(x=>/^\d{8,13}$/.test(x.rawValue));if(c){stop();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}const q=$('#fq');if(q){q.value=c.rawValue;lookup()}return}}catch(e){}setTimeout(tick,250)};tick()}
+ if(can){const p=$('#panel');new MutationObserver(()=>{const row=p.querySelector('#finder .findrow');if(row&&!row.querySelector('.scanb')){row.insertAdjacentHTML('beforeend','<button class="btn scanb" type="button">Scan</button>');row.querySelector('.scanb').onclick=scan}}).observe(p,{childList:true,subtree:true})}}
+/* ---- Android: an "Install app" link in the footer when Chrome offers to install the shelf ---- */
+{let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;const t=$('.bktools');if(t&&!$('#inst')){t.insertAdjacentHTML('beforeend',' · <button class="lnk" id="inst" type="button">Install the app</button>');$('#inst').onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(x){}ev=null;const b=$('#inst');if(b)b.remove()}}});
+ addEventListener('appinstalled',()=>{const b=$('#inst');if(b)b.remove()})}
 /* ---- hook into rendering ---- */
 {const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
  const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');r4();acadDress()}}
-{const v=$('.appver');if(v)v.textContent='Version 26'}
+{const v=$('.appver');if(v)v.textContent='Version 27'}
 window._boot=0;render();document.documentElement.classList.add('rdy');
