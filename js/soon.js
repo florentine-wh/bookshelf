@@ -27,6 +27,9 @@ function soonNote(){const old=$('#outnote');if(old)old.parentElement.remove();co
 /* ---- spines: a little date band instead of the wishlist icon ---- */
 function soonSpines(){const by={};for(const b of state.books)if(isSoon(b))by[b.id]=b;
  document.querySelectorAll('#shelves .bk[data-id]').forEach(el=>{const b=by[el.dataset.id];if(!b)return;el.classList.add('soon');el.dataset.out=outShort(b.out);
+  /* a little calendar page on the spine: the month on a red strip, the day underneath */
+  if(!el.querySelector('.outtag')){const d=new Date(b.out+'T12:00');const mo=d.toLocaleDateString('en-GB',{month:'short'}).slice(0,3);const yr=d.getFullYear()!==new Date().getFullYear()?`<u>${d.getFullYear()}</u>`:'';
+   el.insertAdjacentHTML('beforeend',`<span class="outtag" aria-hidden="true"><i>${esc(mo)}</i><b>${d.getDate()}</b>${yr}</span>`)}
   const t=el.getAttribute('title');if(t&&!t.includes('· out '))el.setAttribute('title',t+' · out '+outNice(b.out))})}
 function soonEmpty(){if(ui.s!=='soon')return;const s=$('#shelves');if(!s||s.querySelector('.bk'))return;
  s.innerHTML='<p class="empty">Nothing coming soon yet. When you log a book that isn\u2019t out, choose \u201cComing soon\u201d and add its release date. It moves to To read by itself on the day it comes out.</p>'}
@@ -59,7 +62,15 @@ document.addEventListener('submit',e=>{if(e.target.id!=='af')return;const s=$('#
 {const p=$('#panel');if(p){let busy=0;new MutationObserver(()=>{if(busy)return;busy=1;try{soonForm()}finally{busy=0}}).observe(p,{childList:true,subtree:true})}}
 
 {const st=document.createElement('style');st.textContent=`
-.bk.want.soon::after{content:attr(data-out);background:#5b4a8a;background-image:none;color:#fff;font:800 8.5px/18px Nunito,system-ui,sans-serif;letter-spacing:.03em;text-align:center;white-space:nowrap;overflow:hidden}
+.bk.want.soon::after{display:none}
+.bk.soon .outtag{position:absolute;left:50%;bottom:30px;transform:translateX(-50%) rotate(-2deg);width:min(30px,calc(100% - 8px));min-width:22px;z-index:3;writing-mode:horizontal-tb;text-orientation:mixed;
+ background:#fbf6ea;border-radius:3px 3px 4px 4px;box-shadow:0 1px 0 #00000030,0 2px 5px #0006;overflow:hidden;text-align:center;font-family:Nunito,system-ui,sans-serif;pointer-events:none}
+.bk.soon .outtag::before{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,#e8dcc4 0 2px,#fbf6ea 2px 4px)}
+.bk.soon .outtag i{display:block;font-style:normal;background:#a8372c;color:#fff;font-weight:800;font-size:7.5px;line-height:11px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.bk.soon .outtag u{display:block;text-decoration:none;color:#8a7a68;font-weight:800;font-size:6.5px;line-height:7px;margin:-2px 0 0;padding-bottom:3px;letter-spacing:.02em}.bk.soon .outtag b+u{}
+.bk.soon .outtag b:has(+u){padding-bottom:1px}
+.bk.soon .outtag b{display:block;color:#2b221b;font-weight:900;font-size:13px;line-height:15px;padding-bottom:3px}
+.bk.soon:nth-child(odd) .outtag,.cell:nth-child(odd) .bk.soon .outtag{transform:translateX(-50%) rotate(1.5deg)}
 .outnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:14px;border:1px solid #c9a55e88;background:#c9a55e1f;font-size:14px}
 .outnote b{font:700 10px/1 Georgia,serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border:1px solid currentColor;border-radius:3px}.outnote span{flex:1 1 220px}
 #stat{overflow-x:auto;scrollbar-width:none;max-width:100%}#stat::-webkit-scrollbar{display:none}#stat button{white-space:nowrap}

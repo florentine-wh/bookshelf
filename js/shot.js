@@ -1,4 +1,4 @@
-/* Version 29: add books from a screenshot. The text is read on the phone itself (Tesseract, loaded from jsDelivr the
+/* Version 29-30: add books from a screenshot. The text is read on the phone itself (Tesseract, loaded from jsDelivr the
    first time it's used, nothing is uploaded), then:
    - one book (an Instagram post, an Amazon page): the add form is filled in, and a future release date makes it
      Coming soon with the date filled in;
@@ -31,28 +31,62 @@ const shotAuthor=s=>shotClean(String(s).replace(/\([^)]*\)?/g,'').replace(/\band
 const shotIsAuthor=s=>{const w=s.split(' ').filter(Boolean);return w.length>=2&&w.length<=4&&w.every(x=>/^[A-ZÀ-Ý][A-Za-zÀ-ÿ.'’-]*$/.test(x))&&!w.some(x=>SHOT_MON[x.toLowerCase()])&&!/\d/.test(s)};
 function shotSeries(t){let m=t.match(/\(([^()]+?),?\s*(?:book|band|vol\.?|volume|#|teil)\s*(\d+)(?:\)|$)/i);if(m)return {t:t.replace(m[0],'').trim(),s:m[1].trim(),n:m[2]};return {t,s:'',n:''}}
 
-/* list of {t,a,out} from OCR lines: "Title by Author", "Title - Author", or a title line followed by "by Author" */
-function shotPairs(lines){const P=[];const L=lines.map(l=>({raw:l.text,c:shotClean(l.text)}));
- for(let i=0;i<L.length;i++){const c=L[i].c;if(!c||SHOT_JUNK.test(L[i].raw))continue;let t='',a='';
-  let m=c.match(/^(?:by|von)\s+(.+)$/i);
-  if(m&&i>0&&L[i-1].c&&!SHOT_JUNK.test(L[i-1].raw)&&!P.some(p=>p.li===i-1)){t=L[i-1].c;a=shotAuthor(m[1]);
-   /* a series line between the title and "by" ("Die Drachenkrone Band 2", "The Empyrean Book 3") */
-   if(/\b(band|book|teil|vol\.?|volume)\s*\d+\s*$/i.test(t)&&!/[()]/.test(t)&&i>1&&L[i-2].c&&!SHOT_JUNK.test(L[i-2].raw))t=L[i-2].c+' ('+t+')'}
-  else if(m=c.match(/^(.{2,90}?)\s+(?:by|von)\s+(.{4,60})$/i)){t=m[1];a=shotAuthor(m[2])}
-  else if(m=c.match(/^(.{2,90}?)\s+[-–—|:]\s+(.{4,60})$/)){t=m[1];a=shotAuthor(m[2]);if(!shotIsAuthor(a)&&shotIsAuthor(shotAuthor(m[1]))){const x=t;t=m[2];a=shotAuthor(x)}}
-  else continue;
-  t=shotClean(t);if(!t||!shotIsAuthor(a)||t.length<2||/^\d+(\s|$)/.test(t)||SHOT_LIST.test(t+' '+a))continue;
-  const near=(/^(?:by|von)\s/i.test(c)&&i>0?L[i-1].raw+' ':'')+L[i].raw;const out=shotRelease(near);
-  if(!P.some(p=>p.t.toLowerCase()===t.toLowerCase()))P.push({t,a,out,li:i})}
- return P}
+/* OCR lines from real screenshots start with bits of the cover picture read as letters ("|# E38 Mariposa",
+   "RP, by Lexie Axelson"), and long titles wrap ("Mariposa (Queens Command" / "Book 1)"). These tidy that up. */
+const SHOT_KEEP=new Set(['A','I','AN','THE','OF','TO','IN','ON','MY','WE','NO','IF','IT','AND','OR','BY','VON','DER','DIE','DAS','EIN']);
+const shotGarb=tok=>{if(/^([A-ZÀ-Ý]\.){1,3}$/.test(tok))return false;if(!/^[(\[]?[A-Za-zÀ-ÿ'’&]+[,.:;!?)\]]*$/.test(tok))return true;const w=tok.replace(/[^A-Za-zÀ-ÿ]/g,'');if(!w)return true;
+ if(SHOT_KEEP.has(w.toUpperCase()))return false;if(w.length<=3&&w===w.toUpperCase())return true;if(w.length<=2)return true;return false};
+const shotStrip=s=>{const t=String(s||'').split(/\s+/).filter(Boolean);while(t.length>1&&shotGarb(t[0]))t.shift();while(t.length>1&&/^[^A-Za-zÀ-ÿ0-9()]+$|^[^A-Za-zÀ-ÿ()]*[^A-Za-zÀ-ÿ0-9()\s][^A-Za-zÀ-ÿ()]*$/.test(t[t.length-1]))t.pop();return t.join(' ')};
+const SHOT_SKIP=/^book \d+ of \d+|^book details|^(publication|release) date|^language\b|^english$|^deutsch$|^format\b|^see product|^subscribers|^read for|^hide books|^\d+(\.\d+)?$/i;
+const SHOT_STOP=new Set('the and of to in on my me you your is it yet every time them love fall break around feelings for with be we our this that out now coming soon new book books series release date pre order cover reveal kindle edition read free don\u2019t don\'t do i a an by home basket browse alexa you suggested reels liked others follow'.split(' '));
+const shotName=s=>{const c=shotStrip(String(s).replace(/[“”"«»„]/g,'')).replace(/\(.*$/,'').trim();const w=c.split(' ').filter(Boolean);
+ if(w.length<2||w.length>3||!w.every(x=>/^[A-ZÀ-Ý][A-Za-zÀ-ÿ.'’-]+$/.test(x)))return '';if(w.some(x=>SHOT_STOP.has(x.toLowerCase())||SHOT_MON[x.toLowerCase()]))return '';
+ return w.map(x=>x===x.toUpperCase()&&x.length>2&&!x.includes('.')?x[0]+x.slice(1).toLowerCase():x).join(' ')};
+const SHOT_BY=/(^|[\s,;:])(?:by|von)\s+([A-ZÀ-Ý][A-Za-zÀ-ÿ.'’-]*(?:\s+[A-ZÀ-Ý][A-Za-zÀ-ÿ.'’-]*){1,3})/;
+const SHOT_SER=/^(.{1,90}?)\s*\(([^()]{2,90}?),?\s*(?:book|band|vol\.?|volume|teil|#)\s*(\d+)\s*(?:\)|$)/i;
 
-/* the book on a one-book screenshot: "by Author" anywhere, the title from the line before it or the biggest text */
-function shotSingle(lines,text){const P=shotPairs(lines);if(P.length===1)return {t:P[0].t,a:P[0].a,out:P[0].out||shotRelease(text)};
- let a='';const m=text.match(/\b(?:by|von)\s+([A-ZÀ-Ý][A-Za-zÀ-ÿ.'’-]+(?:\s+[A-ZÀ-Ý][A-Za-zÀ-ÿ.'’-]+){1,3})/);if(m)a=shotAuthor(m[1]);
- const good=lines.filter(l=>{const c=shotClean(l.text);return c.length>=3&&/[A-Za-zÀ-ÿ]{3}/.test(c)&&!SHOT_JUNK.test(l.text)&&!(a&&c.includes(a))&&!/^(by|von)\s/i.test(c)&&!shotDates(c).length});
- const big=good.slice().sort((x,y)=>y.h-x.h);let t=big[0]?shotClean(big[0].text):'';
- if(big[1]&&Math.abs(big[1].h-big[0].h)<big[0].h*.15&&Math.abs(lines.indexOf(big[1])-lines.indexOf(big[0]))===1){const two=[big[0],big[1]].sort((x,y)=>lines.indexOf(x)-lines.indexOf(y));t=shotClean(two[0].text+' '+two[1].text)}
- return {t,a,out:shotRelease(text)}}
+/* tidy, join wrapped lines (more "(" than ")"), and drop app chrome */
+function shotLines(lines){const L=lines.map(l=>({raw:l.text,h:l.h,c:shotStrip(shotClean(l.text.replace(/[“”«»„"]/g,'')))}));const out=[];
+ for(let i=0;i<L.length;i++){let x={...L[i]};const op=s=>(s.match(/\(/g)||[]).length-(s.match(/\)/g)||[]).length;
+  while(op(x.c)>0&&L[i+1]&&L[i+1].c&&L[i+1].c.length<70){x.c=x.c+' '+L[i+1].c;x.raw+=' '+L[i+1].raw;i++}
+  out.push(x)}
+ return out}
+
+/* every book in the screenshot: {t, a, s, n, out} */
+function shotPairs(lines){const L=shotLines(lines);const B=[];const ok=x=>x&&x.c&&!SHOT_JUNK.test(x.raw)&&!SHOT_SKIP.test(x.c)&&!SHOT_LIST.test(x.c);
+ const real=s=>/[A-Za-zÀ-ÿ]{3}/.test(s||'');
+ for(let i=0;i<L.length;i++){const x=L[i];if(!x.c||SHOT_SKIP.test(x.c)||SHOT_LIST.test(x.c))continue;
+  const by=x.c.match(SHOT_BY),ser=x.c.match(SHOT_SER);let t='',a='',s='',n='';
+  if(ser&&real(shotStrip(ser[1]))&&!SHOT_JUNK.test(ser[1])){t=shotStrip(ser[1]);s=ser[2].replace(/[:,\s]+$/,'').trim();n=ser[3];
+   if(by&&by.index>ser.index)a=by[2];
+   else{for(const k of [i+1,i+2]){const m=L[k]&&L[k].c.match(SHOT_BY);if(m&&!SHOT_SER.test(L[k].c)){a=m[2];break}}
+    if(!a&&L[i-1]&&ok(L[i-1]))a=shotName(L[i-1].c)}}
+  else if(by){const pre=shotStrip(x.c.slice(0,by.index));
+   if(real(pre)&&pre.split(' ').some(w=>w.length>=3&&!shotGarb(w))&&!SHOT_JUNK.test(pre)&&pre.split(' ').length<=12){t=pre;a=by[2]}
+   else{const prev=B[B.length-1];if(prev&&!prev.a&&i-prev.li<=2){prev.a=shotAuthor(by[2]);continue}
+    if(L[i-1]&&ok(L[i-1])&&real(L[i-1].c)&&!L[i-1].c.match(SHOT_BY)){t=L[i-1].c;a=by[2];
+     const se=shotSeries(t);if(se.s){t=se.t;s=se.s;n=se.n}else if(/\b(band|book|teil|vol\.?|volume)\s*\d+\s*$/i.test(t)&&L[i-2]&&ok(L[i-2])){s=t.replace(/\s*(band|book|teil|vol\.?|volume)\s*\d+\s*$/i,'');n=(t.match(/(\d+)\s*$/)||[])[1]||'';t=L[i-2].c}}}}
+  else{const m=x.c.match(/^(.{2,90}?)\s+[-–—|]\s+(.{4,60})$/);if(m&&ok(x)){t=m[1];a=m[2];const nm=shotName(a);if(!nm&&shotName(t)){a=t;t=m[2]}}}
+  if(!t)continue;t=shotClean(t).replace(/\s*\($/,'');a=a?shotAuthor(a):'';if(a&&!shotIsAuthor(a)){const nm=shotName(a);a=nm||''}
+  if(!real(t)||/^\d+(\s|$)/.test(t)||SHOT_LIST.test(t+' '+a))continue;
+  if(!B.some(p=>p.t.toLowerCase()===t.toLowerCase()))B.push({t,a,s,n,li:i})}
+ /* release dates: the text from each book down to the next one */
+ B.forEach((p,k)=>{const end=k+1<B.length?B[k+1].li:Math.min(L.length,p.li+6);const W=L.slice(p.li,Math.max(end,p.li+1));const win=W.map(x=>x.raw).join(' ');p.out=shotRelease(W.map(x=>x.c).join(' '))||shotRelease(win);p.ku=/kindle\s*\+|kindle unlimited|read for £0/i.test(win)});
+ /* a list must have authors; one book may not */
+ return B.length>1?B.filter(p=>p.a):B}
+
+/* the month only ("SEPTEMBER 2027"): the 1st of that month, marked as a guess */
+function shotMonth(text){const m=String(text).match(new RegExp(SHOT_MRX+'[^A-Za-z0-9]{1,8}(20\\d\\d)\\b','i'));if(!m)return null;
+ const mo=SHOT_MON[m[1].toLowerCase()]||SHOT_MON[m[1].toLowerCase().slice(0,3)]||3;const iso=m[2]+'-'+String(mo).padStart(2,'0')+'-01';
+ const last=new Date(+m[2],mo,0);const lastIso=m[2]+'-'+String(mo).padStart(2,'0')+'-'+String(last.getDate()).padStart(2,'0');if(lastIso<=today())return null;
+ return {iso:iso>today()?iso:lastIso,label:new Date(iso+'T12:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),ym:iso.slice(0,7)}}
+
+/* the author when there's no title to read (a cover in fancy lettering): the biggest name on the picture,
+   or the account name if it is the author's own ("lexieaxelson" -> Lexie Axelson) */
+function shotAuthorOnly(lines,text){const m=text.match(SHOT_BY);if(m){const a=shotAuthor(m[2]);if(shotIsAuthor(a))return a}
+ const C=shotLines(lines).map(x=>({n:shotName(x.c),h:x.h})).filter(x=>x.n).sort((a,b)=>b.h-a.h);
+ const handles=(text.match(/\b[a-z][a-z0-9._]{5,}\b/g)||[]).map(h=>h.replace(/[._\d]/g,''));
+ const own=C.find(x=>handles.includes(x.n.toLowerCase().replace(/[^a-z]/g,'')));return (own||C[0]||{}).n||''}
 
 /* Google Books: the real title, author and (for books not out yet) often the release date */
 async function shotGoogle(t,a,n){const q=(t?'intitle:'+t:'')+(a?' inauthor:'+a:'');if(!q.trim())return [];
@@ -76,25 +110,32 @@ async function shotRead(file,say){if(!window.Tesseract){say('Getting the text re
  const lines=(data.lines||[]).map(l=>({text:l.text.trim(),h:(l.bbox.y1-l.bbox.y0)})).filter(l=>l.text);return {text:data.text||lines.map(l=>l.text).join('\n'),lines}}
 
 /* ---- one book: fill the add form ---- */
-function shotFill(x,out){pick({title:x.title,author:x.author,series:x.series||'',number:x.number||'',isbn:x.isbn||'',vibe:x.vibe});
- const s=$('#f-st-want-soon'),o=$('#f-out');if(out&&out>today()&&s&&o){o.value=out;s.checked=true;s.dispatchEvent(new Event('change',{bubbles:true}));const m=$('#f-outmsg');if(m)m.textContent=`Release date from your screenshot: ${outNice(out)}.`}
+function shotFill(x,out,guess){pick({title:x.title,author:x.author,series:x.series||'',number:x.number||'',isbn:x.isbn||'',vibe:x.vibe});
+ const s=$('#f-st-want-soon'),o=$('#f-out');if(out&&out>today()&&s&&o){o.value=out;s.checked=true;s.dispatchEvent(new Event('change',{bubbles:true}));const m=$('#f-outmsg');if(m)m.textContent=guess?`The screenshot only says ${new Date(out+'T12:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}, so I put the 1st. Change it when you know the day.`:`Release date from your screenshot: ${outNice(out)}.`}
  const f=$('#af');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}
-async function shotOne(r,box){const one=shotSingle(r.lines,r.text);const se=shotSeries(one.t);
- if(!one.t&&!one.a){box.innerHTML='<p class="fmsg">I couldn\u2019t find a book title in that screenshot. Try one where the title and author are written out, or type it in below.</p>';return}
- box.innerHTML='<p class="fmsg">Checking Google Books\u2026</p>';let G=await shotGoogle(se.t,one.a,5);if(!G.length&&one.a)G=await shotGoogle(se.t,'',5);
- const out=one.out||(G.find(g=>g.date>today())||{}).date||'';const raw={title:se.t,author:one.a,series:se.s,number:se.n,vibe:''};
- box.innerHTML=`<p class="fmsg">From your screenshot: <b>${esc(se.t||'(no title found)')}</b>${one.a?' by <b>'+esc(one.a)+'</b>':''}${out?` \u00b7 out ${esc(outNice(out))}`:''}${G.length?'. Tap the right book:':''}</p>`+
-  G.map((g,i)=>`<button type="button" class="hit" data-i="${i}"><b>${esc(g.title)}</b><span>${esc(g.author)}${g.date&&g.date>today()?' \u00b7 out '+esc(outNice(g.date)):g.year?' \u00b7 '+esc(g.year):''}</span></button>`).join('')+
-  `<p class="fmsg"><button class="lnk" type="button" id="shotraw">Use what it read as it is</button></p>`;
- box.querySelectorAll('.hit').forEach(el=>el.onclick=()=>{const g=G[+el.dataset.i];const so=shotSeries(g.title);shotFill({...g,title:so.t,series:so.s||se.s,number:so.n||se.n},one.out||(g.date>today()?g.date:out))});
- $('#shotraw').onclick=()=>shotFill(raw,out)}
+async function shotOne(r,box,P){const book=P&&P[0];const mon=shotMonth(r.text);let out=book&&book.out||shotRelease(r.text);
+ const a=book?book.a:shotAuthorOnly(r.lines,r.text);const t=book?book.t:'',se={t,s:book?book.s:'',n:book?book.n:''};
+ if(!t&&!a){box.innerHTML='<p class="fmsg">I couldn\u2019t find a book title or author in that screenshot. Try one where they\u2019re written out, or type the book in below.</p>';return}
+ box.innerHTML='<p class="fmsg">Checking Google Books\u2026</p>';
+ let G=t?await shotGoogle(t,a,5):[];if(!G.length&&t&&a)G=await shotGoogle(t,'',5);
+ const byAuthor=!t;if(byAuthor){G=await shotGoogle('',a,20);G=G.filter(g=>g.author.toLowerCase().includes(a.split(' ').pop().toLowerCase()));
+  const ym=mon&&mon.ym;G.sort((x,y)=>(ym&&y.date.startsWith(ym))-(ym&&x.date.startsWith(ym))||((y.date>today())-(x.date>today()))||(y.date||y.year).localeCompare(x.date||x.year));G=G.slice(0,6)}
+ if(!out&&mon){const g=G.find(g=>g.date.startsWith(mon.ym));out=g?g.date:''}
+ const guess=!out&&mon?mon:null;const when=out?outNice(out):guess?guess.label:'';
+ const head=byAuthor?`I could read <b>${esc(a)}</b>${when?' and <b>'+esc(when)+'</b>':''}, but not the title (fancy lettering).${G.length?' Is it one of these?':''}`
+  :`From your screenshot: <b>${esc(se.t)}</b>${a?' by <b>'+esc(a)+'</b>':''}${when?' \u00b7 out '+esc(when):''}${G.length?'. Tap the right book:':''}`;
+ box.innerHTML=`<p class="fmsg">${head}</p>`+G.map((g,i)=>`<button type="button" class="hit" data-i="${i}"><b>${esc(g.title)}</b><span>${esc(g.author)}${g.date&&g.date>today()?' \u00b7 out '+esc(outNice(g.date)):g.year?' \u00b7 '+esc(g.year):''}</span></button>`).join('')+
+  `<p class="fmsg"><button class="lnk" type="button" id="shotraw">${byAuthor?'Not there? Fill in the author and date, and I\u2019ll type the title':'Use what it read as it is'}</button></p>`;
+ const dateFor=g=>out||(g&&g.date>today()?g.date:'')||(guess?guess.iso:'');
+ box.querySelectorAll('.hit').forEach(el=>el.onclick=()=>{const g=G[+el.dataset.i];const so=shotSeries(g.title);shotFill({...g,title:so.t,series:so.s||se.s,number:so.n||se.n},dateFor(g),!out&&guess&&!(g.date>today()))});
+ $('#shotraw').onclick=()=>{shotFill({title:se.t,author:a,series:se.s,number:se.n,vibe:''},dateFor(null),!out&&!!guess);if(byAuthor){const ti=$('#f-t');if(ti)setTimeout(()=>ti.focus(),350)}}}
 
 /* ---- a list of books: tick, choose where, add ---- */
 async function shotMany(P,box){const key=(t,a)=>(t+'|'+a).toLowerCase().replace(/[^a-z0-9|]/g,'');const have=new Set(state.books.map(b=>key(b.t,b.a)));
  box.innerHTML=`<p class="fmsg">Found ${P.length} books. Checking Google Books\u2026</p>`;
  const R=await Promise.all(P.map(async p=>{const se=shotSeries(p.t);const G=await shotGoogle(se.t,p.a,3);const lowT=se.t.toLowerCase().slice(0,12);
   const g=G.find(x=>x.title.toLowerCase().includes(lowT)||lowT.includes(x.title.toLowerCase().slice(0,12)))||null;const so=g?shotSeries(g.title):se;
-  const out=p.out||(g&&g.date>today()?g.date:'');const t=g?so.t:se.t,a=g?g.author:p.a;return {t,a,s:so.s||se.s,n:so.n||se.n,v:g&&g.vibe||VIBES[0],ib:g&&g.isbn||'',out,dup:have.has(key(t,a))||have.has(key(se.t,p.a))}}));
+  const out=p.out||(g&&g.date>today()?g.date:'');const t=g?so.t:se.t,a=g?g.author:p.a;return {t,a,s:so.s||se.s||p.s||'',n:so.n||se.n||p.n||'',v:g&&g.vibe||VIBES[0],ib:g&&g.isbn||'',out,dup:have.has(key(t,a))||have.has(key(se.t,p.a))}}));
  const ku=SHELF&&SHELF.who==='leonore'?'Library':'Kindle Unlimited',kp=SHELF&&SHELF.who==='leonore'?'Library':'Kindle+';
  box.innerHTML=`<p class="fmsg">Found ${R.length} books. Untick any you don\u2019t want:</p><ul class="shotlist">${R.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}"${x.dup?'':' checked'}><span><b>${esc(x.t)}</b> ${esc(x.a)}${x.s?` \u00b7 ${esc(x.s)}${x.n?' '+esc(x.n):''}`:''}${x.out?` <i class="soonpill">out ${esc(outShort(x.out))}</i>`:''}${x.dup?' <em>already on your shelf</em>':''}</span></label></li>`).join('')}</ul>
  <div class="radio" role="radiogroup" aria-label="Add them as">${[['toread-ku','To read \u00b7 '+ku],['toread-buy','To read \u00b7 bought'],['want-ku','Wishlist \u00b7 '+kp],['want-buy','Wishlist \u00b7 to buy']].map(([v,l],i)=>`<input type="radio" name="shot-as" id="shot-as-${v}" value="${v}"${i===2?' checked':''}><label for="shot-as-${v}">${l}</label>`).join('')}</div>
@@ -109,7 +150,7 @@ async function shotMany(P,box){const key=(t,a)=>(t+'|'+a).toLowerCase().replace(
   const c=$('.case');if(c)c.scrollIntoView({behavior:'smooth'})}}
 
 async function shotGo(file){const box=$('#shotres');if(!box||!file)return;const say=t=>{if($('#shotres'))box.innerHTML=`<p class="fmsg">${esc(t)}</p>`};
- try{const r=await shotRead(file,say);if(!$('#shotres'))return;const P=shotPairs(r.lines);if(P.length>=2)await shotMany(P,box);else await shotOne(r,box)}
+ try{const r=await shotRead(file,say);if(!$('#shotres'))return;const P=shotPairs(r.lines);if(P.length>=2)await shotMany(P,box);else await shotOne(r,box,P)}
  catch(e){if($('#shotres'))box.innerHTML=`<p class="fmsg">The screenshot couldn\u2019t be read${navigator.onLine===false?' (you seem to be offline, and the text reader needs the internet the first time)':''}. Try again, or type the book in below.</p>`}}
 function shotUI(){const f=$('#finder');if(!f||$('#shotl'))return;const r=$('#fres');if(!r)return;
  r.insertAdjacentHTML('afterend',`<div class="shotrow"><label class="btn" id="shotl"><input type="file" id="shot" accept="image/*" hidden>From a screenshot</label><span>Instagram, Amazon or a list of books: it reads the titles, authors and release dates.</span></div><div id="shotres" class="fres" aria-live="polite"></div>`);
@@ -126,3 +167,4 @@ document.addEventListener('paste',e=>{if(!$('#shotres'))return;const it=[...(e.c
 .shotlist b{display:block}.shotlist span{font-size:14px;min-width:0}.shotlist em{opacity:.65;font-style:italic}
 .soonpill{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:#5b4a8a;color:#fff;white-space:nowrap}
 #shotadd[disabled]{opacity:.5}`;document.head.appendChild(st)}
+document.addEventListener('DOMContentLoaded',()=>{const v=$('.appver');if(v)v.textContent='Version 30'});
