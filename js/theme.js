@@ -76,7 +76,7 @@ function applyTheme(){const t=themeNow();document.documentElement.classList.togg
 function fitTitles(){if(themeNow()!=='moody')return;const over=t=>t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1;
  const L=[...document.querySelectorAll('#shelves .bk.m .tt')].filter(over);
  L.forEach(t=>{let fs=parseFloat(getComputedStyle(t).fontSize)||12,n=0;while(over(t)&&fs>7.5&&n++<14){fs-=.5;t.style.fontSize=fs+'px'}if(over(t))t.style.overflowWrap='anywhere'})}
-{const r1=render;render=function(){r1();fitTitles()}}
+{const r1=render;render=function(){r1();if(!window._same)fitTitles()}}
 try{document.fonts.ready.then(()=>setTimeout(fitTitles,50));document.fonts.addEventListener('loadingdone',()=>setTimeout(fitTitles,50))}catch(e){}
 {const v=$('.appver');if(v)v.textContent='Version 15'}
 render();
