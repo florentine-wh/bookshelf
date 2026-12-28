@@ -3,17 +3,14 @@
    and a walnut nightstand. Only applies when the shelf look is "Moody library". Loaded after theme.js. */
 {const d=document.createElement('div');d.innerHTML=`<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">${MD.defs}</svg>`;document.body.appendChild(d.firstChild)}
 const isMoody=()=>themeNow()==='moody';
-/* ---- shelf objects and plants ---- */
 const MDBOX={frame:[-34,-70,62,70],pothos:[-22,-52,60,52],pearls:[-16,-30,40,30],fern:[-40,-62,80,62],snake:[-18,-86,36,86],lily:[-24,-80,48,80],monstera:[-36,-76,72,76],succulent:[-16,-28,32,28],
  crystals:[-15,-36,30,36],potions:[-24,-40,52,40],jar:[-14,-34,28,34],roses:[-14,-76,30,76],cloche:[-24,-76,48,76],candlestick:[-16,-104,32,104],teapot:[-30,-42,62,42],teatin:[-13,-36,26,36],
  lantern:[-14,-62,28,62],ink:[-12,-68,40,68],letters:[-21,-18,42,18],polaroids:[-20,-40,44,40],perfume:[-10,-36,20,36],record:[-31,-20,62,20],hourglass:[-14,-50,28,50],globe:[-21,-48,42,48],trophy:[-22,-48,44,48],xtree:[-22,-84,44,84]};
 const MDPLANTS=['pothos','fern','snake','lily','monstera','succulent','pearls'];
 const MDBY={fan:['crystals','globe','candlestick','terrarium'],dark:['roses','candlestick','perfume','matchJar'],cosy:['teapot','teatin','lantern','diffuser'],com:['perfume','frame','roses','jewelDish'],sport:['hourglass','frame','globe','clock'],hist:['ink','hourglass','clock'],west:['lantern','matchJar'],cls:['globe','hourglass','candlestick','frame','terrarium']};
-/* a little potted fir with warm lights, for Christmas */
 MD.P.xtree=()=>{const{S,glow,star}=MD;let s='';for(let i=0;i<5;i++){const y=-18-i*12,w=20-i*3.4;s+=`<path d="M${-w} ${y}L0 ${y-18}L${w} ${y}q${-w} 4 ${-w*2} 0z" fill="${['#1c3326','#24402f','#2d4d38'][i%3]}" ${S} stroke-width=".8"/>`;for(let j=-w+4;j<w-2;j+=5)s+=`<path d="M${j} ${y-1}l2 -4" stroke="#3f6a4c" stroke-width=".7"/>`}
  let l='';[[-10,-24],[8,-30],[-6,-40],[6,-50],[-3,-62],[9,-20],[-12,-34]].forEach(([x,y])=>l+=glow(x,y,6,.5)+`<circle cx="${x}" cy="${y}" r="1.4" fill="#ffe3a0"/>`);
  return `<g><path d="M-12 0h24l2-16h-28z" fill="#7a3e26" ${S}/><path d="M-15 -16h30v-4h-30z" fill="#8a4a30" ${S}/><path d="M-1 -20v-4h2v4" fill="#4a3626"/>${s}${l}${star(0,-84,5,'url(#mdbrass)')}</g>`};
-/* trailing plants spill over the pot rim in front, instead of starting inside the pot behind it */
 {const {K,S}=MD,GR='#3f5a3a',GRL='#5f7d52';const pot=(w,h,c,band)=>`<path d="M${-w/2} 0h${w}l${w*.08} ${-h}h${-w*1.16}z" fill="${c}" ${S}/>${band?`<path d="M${-w*.56} ${-h+4}h${w*1.12}" stroke="${band}" stroke-width="1.4"/>`:''}`;
  MD.P.pothos=()=>{let l='';const leaf=(x,y,r,a)=>`<path d="M${x} ${y}c${-r} ${-r*.4} ${-r} ${-r*1.4} 0 ${-r*1.8}c${r} ${r*.4} ${r} ${r*1.4} 0 ${r*1.8}z" fill="${(a%2)?GRL:GR}" ${S} stroke-width=".8" transform="rotate(${a*37%80-40} ${x} ${y})"/>`;
   [[-8,-34,7,1],[6,-38,8,2],[-2,-44,7,3],[12,-30,6,4],[-14,-28,6,5]].forEach(v=>l+=leaf(...v));
@@ -21,7 +18,6 @@ MD.P.xtree=()=>{const{S,glow,star}=MD;let s='';for(let i=0;i<5;i++){const y=-18-
   return `<g><path d="M-15 0h30l3-22h-36z" fill="#b5a48a" ${S}/><path d="M-17 -16h34" stroke="#8a7a62" stroke-width="1.2"/><path d="M-16 -9h32" stroke="#8a7a62" stroke-width=".7"/>${l}<path d="M12 -23c8 0 14 6 14 18c0 14 0 30 1 44" stroke="${GR}" stroke-width="1.4" fill="none"/>${t}</g>`};
  MD.P.pearls=()=>{let s='';[[11,1,1],[14,.85,1],[-12,.9,-1]].forEach(([dx,k,sg])=>{let x=dx+sg*5,y=-20;let d=`M${dx-sg*6} -24Q${dx} -28 ${x} -20`;const pts=[];for(let i=0;i<13;i++){x+=sg*(Math.sin(i*.9+dx)*1.6+.8);y+=6*k;pts.push([x,y])}pts.forEach(([a,b])=>d+=`L${a} ${b}`);s+=`<path d="${d}" stroke="#4a5a3a" stroke-width=".7" fill="none"/>`+pts.map(([a,b],i)=>`<circle cx="${a+(i%2?2:-2)}" cy="${b}" r="2.3" fill="${i%3?'#7fa36a':'#6a9058'}" stroke="${K}" stroke-width=".5"/>`).join('')});
   return `<g>${pot(26,20,'#d9cfbb','#8a7a62')}${s}${[-8,-2,4,9].map(x=>`<circle cx="${x}" cy="-22" r="2.6" fill="#7fa36a" stroke="${K}" stroke-width=".5"/>`).join('')}</g>`}}
-/* ---- more trinkets (V18): everyday cosy pieces, plus a small set that changes with the season ---- */
 {const {K,S,glow,orange}=MD;const P=MD.P;
  const jar=(w,h,inner,lid)=>`<path d="M${-w/2} -3q0 3 3 3h${w-6}q3 0 3-3v${-h+8}q0-3-3-4h${-w+6}q-3 1-3 4z" fill="url(#mdglass)" ${S}/>${inner}<path d="M${-w/2+3} ${-h+4}v${h-10}" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>${lid||''}`;
  const cork=(w,h)=>`<rect x="${-w/2+3}" y="${-h-4}" width="${w-6}" height="7" rx="2" fill="#b08a5a" ${S}/><path d="M${-w/2+5} ${-h-1}h${w-10}" stroke="#8a6a42" stroke-width=".6"/>`;
@@ -76,15 +72,12 @@ function moodyDecor(){const xmas=curSeason()==='christmas';
    const free=L=>L.filter(x=>!used.has(x)&&MDBOX[x]);let A=free(MDBY[g]||MDBY.cls);if(!A.length)A=free(Object.values(MDBY).flat());return A.length?A[(h>>>8)%A.length]:null};
   if(h%9<5)k=plant();else k=obj()||plant();if(!MDPLANTS.includes(k))used.add(k);recent.push(k);if(recent.length>5)recent.shift();
   c.style.transform='';c.classList.add('mdc');c.innerHTML=mdSvg(k)})}
-/* ---- square crystal decanter set on a silver tray ---- */
 const MSET=()=>`<svg viewBox="-6 -112 152 122" width="120" height="96" style="overflow:visible" aria-hidden="true"><g transform="translate(70 4)">${MD.P.tray(140)}</g><g transform="translate(34 0)">${MD.P.decSq()}</g><g transform="translate(86 0)">${MD.P.tumSq(.45)}</g><g transform="translate(114 2) scale(.92)">${MD.P.tumSq(.3)}</g></svg>`;
 function applyCab(){const c=$('#cabinet');if(!c||typeof CABINET==='undefined'||!CABINET)return;const t=themeNow();if(c.dataset.t===t)return;c.dataset.t=t;c.innerHTML=t==='moody'?MSET():DECANTER}
-/* ---- whimsical candle on its book stack, next to the dragon ---- */
 {const rd0=renderDragon;renderDragon=function(){rd0();if(!isMoody())return;const svg=document.querySelector('#dragon svg');if(!svg)return;
   const kids=[...svg.childNodes];const a=kids.findIndex(n=>n.nodeType===8&&/book stack/.test(n.data)),b=kids.findIndex(n=>n.nodeType===8&&/hoard/.test(n.data));if(a<0||b<a)return;
   for(let i=a+1;i<b;i++)if(kids[i].nodeType===1)kids[i].remove();
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform','translate(30 150) scale(.6)');g.innerHTML=MD.P.candleW();svg.insertBefore(g,kids[b])}}
-/* ---- fir garland for Christmas ---- */
 {const l0=lights;lights=function(){if(!isMoody()||curSeason()!=='christmas')return l0();const host=$('.vine');const s=$('#lights');if(!host||!s)return;const W=Math.max(300,Math.round(host.clientWidth));
   s.setAttribute('viewBox',`0 0 ${W} 80`);s.setAttribute('preserveAspectRatio','xMinYMin slice');const yy=x=>{const t=(x%150)/150;return 8+20*4*t*(1-t)};let R=17;const rnd=()=>(R=R*16807%2147483647)/2147483647;
   const F=['#1c3326','#24402f','#2d4d38','#173024'];let o='';
@@ -92,7 +85,6 @@ function applyCab(){const c=$('#cabinet');if(!c||typeof CABINET==='undefined'||!
   for(let i=0;i*150<W+150;i++){const x=i*150+75;o+=MD.orange(x,yy(x)+5,8);o+=MD.cone(x-34,yy(x-34)+7,-15)+MD.cone(x+38,yy(x+38)+7,12);o+=MD.bow(i*150,yy(i*150)+2)}
   for(let x=12,i=0;x<W;x+=24,i++){const y=yy(x)+3;o+=MD.glow(x,y,9,.55)+`<circle class="bulb" cx="${x}" cy="${y.toFixed(1)}" r="1.9" fill="#ffe3a0" style="animation-delay:${(i*.41)%3.6}s"/>`}
   s.innerHTML=o}}
-/* ---- darker, real-looking ivy ---- */
 {const iv0=ivy;ivy=function(){if(!isMoody())return iv0();const host=$('#ivy');const cs=$('.case');if(!host||!cs)return;
   /* the vine climbs the bookcase's side frame: big leaves reach out over the wall, small ones tuck over the frame, never over the books */
   const H=Math.max(200,cs.clientHeight-70);const D=yearDays();const n=D.length;const FX=13;
@@ -111,7 +103,6 @@ function applyCab(){const c=$('#cabinet');if(!c||typeof CABINET==='undefined'||!
    if(fin.has(d))g+=`<g transform="translate(${(x-9).toFixed(1)} ${(y+6).toFixed(1)}) scale(.8)">${[0,1,2,3,4].map(k=>{const a=k*Math.PI*2/5;return `<circle r="1.7" cx="${(2.6*Math.cos(a)).toFixed(1)}" cy="${(2.6*Math.sin(a)).toFixed(1)}" fill="#e9e0cc"/>`}).join('')}<circle r="1.3" fill="#c9a55e"/></g>`});
   if(!n)g+=MD.ivyLeaf(X(14)-3,13,.7,-70,'#284a2c')+MD.ivyLeaf(X(26)+1.5,25,.42,95,'#203a24');
   host.innerHTML=`<svg width="44" height="${end+14}" viewBox="0 0 44 ${end+14}" style="overflow:visible" aria-hidden="true">${g}</svg>`}}
-/* ---- walnut nightstand with a banker's lamp ---- */
 const XN={stocking:(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0v3" stroke="#c9a55e"/><path d="M-5 3h10v12c0 3 2 4 6 5c3 1 3 6-1 6h-8c-5 0-7-3-7-7z" fill="${c}" ${MD.S} stroke-width=".8"/><rect x="-6" y="2" width="12" height="4" fill="#ece3cf" ${MD.S} stroke-width=".7"/></g>`,
  cocoa:()=>`<g><path d="M-9 0h18v-16h-18z" fill="#6e1622" ${MD.S}/><path d="M9 -13c6 0 6 9 0 9" fill="none" ${MD.S}/><ellipse cx="0" cy="-16" rx="9" ry="2" fill="#5a3a22" ${MD.S} stroke-width=".7"/><rect x="-5" y="-20" width="4" height="4" rx="1" fill="#fff" ${MD.S} stroke-width=".5"/><rect x="1" y="-19" width="4" height="4" rx="1" fill="#f6efe0" ${MD.S} stroke-width=".5"/><path d="M-9 -9h18" stroke="#ece3cf" stroke-dasharray="2 2"/><path d="M-2 -24c-2-3 2-5 0-8M3 -24c-2-3 2-5 0-8" stroke="#d8c9a8" stroke-opacity=".5" fill="none"/></g>`,
  globe:()=>`<g><path d="M-12 0h24l-2-7h-20z" fill="url(#mdwood)" ${MD.S}/><circle cx="0" cy="-18" r="13" fill="#2a3550" fill-opacity=".55" ${MD.S}/><path d="M-6 -10l6-12l6 12z" fill="#1c3326" ${MD.S} stroke-width=".6"/>${[[-6,-24],[4,-28],[7,-18],[-8,-15],[0,-30],[-2,-20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9" fill="#fff"/>`).join('')}<path d="M-8 -26a10 10 0 0 1 6-3" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" fill="none"/></g>`,
@@ -133,8 +124,6 @@ const XN={stocking:(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0v3
  ${xm?'':`<g transform="translate(84 146)"><path d="M-6 0h12c2-6 0-12-3-16v-6h-6v6c-3 4-5 10-3 16z" fill="url(#mdglass)" ${S}/>${[[-8,-52],[-2,-58],[5,-54],[10,-46]].map(([x,y])=>`<path d="M0 -20Q${x/2} ${y/2-6} ${x} ${y}" stroke="#6f7a4c" fill="none"/>`+[0,1,2,3].map(i=>`<ellipse cx="${(x-x*i*.06).toFixed(1)}" cy="${y+i*4}" rx="1.4" ry="2" fill="#8a7ab0"/>`).join('')).join('')}</g>`}
  ${empty?`<g transform="translate(200 146)"><path d="M-26 -2c10-6 20-6 26 -2c6-4 16-4 26 2l-2 2h-48z" fill="#ece3cf" ${S}/><path d="M0 -4v4" stroke="#0c0907" stroke-width=".8"/><path d="M-1 -4l-2 10l3-3l3 3l-2-10" fill="#8a1f2a" ${S} stroke-width=".6"/></g>`:''}
 </svg>`}}
-/* ---- hook it all into rendering ---- */
-/* ---- "Up next": a black cat asleep on the next book, at the bottom of the bookcase ---- */
 function catCell(){const nx=upNext();if(!nx)return '';const [col,ink]=mcol(nx);const [g1]=subgenres(nx);const T=esc(nx.t);
  return `<div class="cell mcat"><button type="button" class="upcat" id="upcat" aria-label="Up next: ${esc(nx.t)}. Wake the cat"><span class="ubook g-${g1}" style="background-color:${col};color:${ink}"><span class="tt">${T}</span></span><svg viewBox="-50 -64 100 66" width="150" height="99" aria-hidden="true">
  <path d="M-46 0c-4-18 10-32 34-34c22-2 44 6 50 20c4 8 2 14-2 14z" fill="#1a1716" ${MD.S}/>
@@ -152,7 +141,6 @@ document.addEventListener('click',e=>{if(e.target.closest('#upcat')){const c=$('
  const g=e.target.closest('[data-catgo]');if(g){const b=find(g.dataset.catgo);if(b){setStatus(b,'reading');persist();shut();render()}return}
  if(e.target.closest('[data-catnext]')){nextOff++;render();catCard()}});
 {const r1=render;render=function(){r1();applyCab();if(isMoody()){const sh=$('#shelves');if(window._same)sh.querySelectorAll('.mcat').forEach(x=>x.remove());else moodyDecor();if(sh&&!sh.querySelector('.empty'))sh.insertAdjacentHTML('beforeend',catCell())}}}
-/* ===== Version 19 ===== */
 /* even decor: the books are laid out first, then plants and trinkets go into the gaps at the ends of the shelves,
    at a random spot along each shelf, so nothing wraps onto the next shelf and leaves a hole */
 let MDN=0;
@@ -166,18 +154,18 @@ moodyDecor=function(){const sh=$('#shelves');if(!sh)return;
  const Z=(sh.getBoundingClientRect().width/sh.offsetWidth)||1;const R=sh.clientWidth-parseFloat(getComputedStyle(sh).paddingLeft)-parseFloat(getComputedStyle(sh).paddingRight)-4;
  const W=kids.map(c=>c.getBoundingClientRect().width/Z);const tot=W.reduce((x,y)=>x+y,0);
  let seedN=hash('ev'+kids.length+'|'+Math.round(R));const rnd=()=>(seedN=(seedN*16807+7)%2147483647)/2147483647;
- const dens=Math.min(.9,MDN*.75/Math.max(1,tot/R));let acc=rnd();
+ const shelvesN=tot/R,dens=window.NEWDEC?Math.min(.5,.2+shelvesN*.03):Math.min(.9,MDN*.75/Math.max(1,shelvesN));let acc=rnd();
  const seas=[...(MD.SEASONAL[curSeason()]||[])],used=new Set(),recent=[];
  const gOf=c=>{const bk=c&&c.querySelector('.bk');return (bk&&(bk.className.match(/\bg-(\w+)/)||[])[1])||'cls'};
  const pickK=(g,maxW,late)=>{const fits=k=>MDBOX[k]&&mdW(k)<=maxW;let k=null;
-  if(seas.length&&(rnd()<.3||late)){const s=seas.find(fits);if(s){seas.splice(seas.indexOf(s),1);k=s}}
-  if(!k&&rnd()<.45){const P=MDPLANTS.filter(x=>!recent.slice(-5).includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
-  if(!k){const F=L=>L.filter(x=>!used.has(x)&&fits(x));let A=F(MDBY[g]||MDBY.cls);if(!A.length)A=F(Object.values(MDBY).flat());if(!A.length){used.clear();recent.forEach(x=>used.add(x));A=F(Object.values(MDBY).flat())}if(A.length)k=A[Math.floor(rnd()*A.length)]}
-  if(!k){const P=MDPLANTS.filter(x=>!recent.slice(-5).includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
-  if(k){if(!MDPLANTS.includes(k))used.add(k);recent.push(k);if(recent.length>10)recent.shift()}return k};
+  if(seas.length&&(rnd()<.3||late)){const s=seas.find(x=>fits(x)&&!recent.includes(x));if(s){seas.splice(seas.indexOf(s),1);k=s}}
+  if(!k&&rnd()<(window.MOREDEC?.27:.45)){const P=MDPLANTS.filter(x=>!recent.includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
+  if(!k){const F=L=>L.filter(x=>!used.has(x)&&!recent.includes(x)&&fits(x));let A=F(MDBY[g]||MDBY.cls);if(!A.length)A=F(Object.values(MDBY).flat());if(!A.length&&window.MOREDEC)A=F(MOREDEC());if(!A.length){used.clear();recent.forEach(x=>used.add(x));A=F([...Object.values(MDBY).flat(),...(window.MOREDEC?MOREDEC():[])])}if(A.length)k=A[Math.floor(rnd()*A.length)]}
+  if(!k){const P=MDPLANTS.filter(x=>!recent.slice(-9).includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
+  if(k){if(!MDPLANTS.includes(k))used.add(k);recent.push(k);while(recent.length>14)recent.shift()}return k};
  /* plan the shelves one by one: about every other shelf reserves room for one piece, the books fill the rest */
  const plan=[];let i=0;
- while(i<kids.length){acc+=dens;let k=null;if(acc>=1){acc-=1;k=pickK(gOf(kids[i]),Math.min(110,R*.4),i>kids.length*.75)}
+ while(i<kids.length){acc+=window.NEWDEC?dens*(.25+rnd()*1.5):dens;let k=null;if(acc>=1){acc-=1;k=pickK(gOf(kids[i]),Math.min(110,R*.4),i>kids.length*.75)}
   const room=R-(k?mdW(k):0);let used2=0,j=i;while(j<kids.length&&(used2+W[j]<=room||j===i)){used2+=W[j];j++}
   const row={from:i,to:j,dec:[]};if(k)row.dec.push(k);
   const lastRow=j>=kids.length;if(lastRow)row.dec=row.dec.slice(0,1);/* the bottom shelf only fills up as more books arrive; spare pieces wait until then */
@@ -188,15 +176,13 @@ moodyDecor=function(){const sh=$('#shelves');if(!sh)return;
  const all=[...sh.children].filter(c=>c.classList.contains('cell')&&!c.classList.contains('mcat'));const rows=[];let cur=null;
  all.forEach(c=>{const t=c.offsetTop;if(!cur||Math.abs(t-cur.t)>20){cur={t,cells:[],end:0};rows.push(cur)}cur.cells.push(c);cur.end=Math.max(cur.end,c.offsetLeft+c.offsetWidth)});
  const RR=sh.clientWidth-parseFloat(getComputedStyle(sh).paddingRight)-4;
- rows.slice(0,-1).forEach(r=>{let gap=RR-r.end;let n=0;while(gap>=(window.NEWDEC?44:80)&&n++<3){const k=pickK(gOf(r.cells[r.cells.length-1]),gap,false);if(!k)break;const at=Math.floor(rnd()*r.cells.length);const el=document.createElement('div');el.className='cell mdc';el.innerHTML=mdSvg(k);r.cells[Math.max(0,at)].after(el);gap-=mdW(k)}})};
-/* when the zoom or screen width changes, the shelves re-flow, so the decor is placed again */
+ const keyOf=c=>{const s=c.querySelector('svg.dec.md');return s&&s.dataset.k};const near=ri=>rows.slice(Math.max(0,ri-11),ri+12).flatMap(q=>[...q.cells,...(q.add||[])].map(keyOf).filter(Boolean));
+ rows.slice(0,-1).forEach((r,ri)=>{let gap=RR-r.end;let n=0;if(window.NEWDEC&&gap<150&&rnd()<.5)return;while(gap>=(window.NEWDEC?56:80)&&n++<(window.NEWDEC?1:3)){recent.length=0;recent.push(...near(ri));const k=pickK(gOf(r.cells[r.cells.length-1]),gap,false);if(!k)break;const at=Math.floor(rnd()*r.cells.length);const el=document.createElement('div');el.className='cell mdc';el.innerHTML=mdSvg(k);r.cells[Math.max(0,at)].after(el);(r.add=r.add||[]).push(el);gap-=mdW(k)}})};
 {let lw=0,tm=0;try{new ResizeObserver(()=>{const sh=$('#shelves');if(!sh||!isMoody())return;const w=sh.clientWidth;if(!lw){lw=w;return}if(Math.abs(w-lw)<2)return;lw=w;clearTimeout(tm);tm=setTimeout(()=>{if(performance.now()-(window._zoomed||-9e9)<900)return;moodyDecor();fitTitles();try{ivy()}catch(e){}},120)}).observe($('#shelves'))}catch(e){}}
-/* ---- the book you're reading: a proper illustrated cover ---- */
 {const fc0=face;face=function(b){if(!isMoody())return fc0(b);const [col,ink]=mcol(b);const [g1,g2]=subgenres(b);const o=g2||g1;
  return `<button class="face mface g-${g1}" data-open="${esc(b.id)}" style="background-color:${col};color:${ink}" aria-label="Open ${esc(b.t)}"><i class="mfo t">${oTop(o)}</i><span class="tt mft">${esc(b.t)}</span><i class="mfl"></i><small class="mfa">${esc(b.a2||b.a)}</small><i class="mfo b">${oBot(o)}</i><i class="mrib"></i><i class="mstand"></i></button>`}}
 function fitCovers(){if(!isMoody())return;document.querySelectorAll('.mface .mft').forEach(t=>{let fs=15;t.style.fontSize=fs+'px';while((t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)&&fs>7.5){fs-=.5;t.style.fontSize=fs+'px'}})}
 try{document.fonts.addEventListener('loadingdone',()=>setTimeout(fitCovers,60))}catch(e){}
-/* ---- picture frames: one for every 100 books, hung on the wall above the nightstand ---- */
 function frameWall(x,y,w,h,list,cls){if(!list.length)return '';
  const dims=list.map(f=>{const m=frameSVG(f).match(/width="([\d.]+)" height="([\d.]+)"/);return [+m[1],+m[2]]});const gap=Math.max(5,w*.04);
  let s=h/Math.max(...dims.map(d=>d[1]));let tw=dims.reduce((a,d)=>a+d[0]*s,0)+gap*(list.length-1);if(tw>w){s*=w/tw;tw=w}
@@ -213,7 +199,6 @@ function wallFrames(){try{framesSeed()}catch(e){}const L=(state.frames||[]).slic
   const g=frameWall(14,8,150,44,L.slice(0,n),'fwall')+frameWall(232,8,156,48,L.slice(n),'fwall');
   return out.replace('<circle class="lampglow"',g+'<circle class="lampglow"')}}
 document.addEventListener('click',e=>{const f=e.target.closest('.scene [data-frame]');if(f){e.stopPropagation();frameEdit(f.dataset.frame)}},true);
-/* ---- looks: cover, frames, cuter bookmarks ---- */
 {const st=document.createElement('style');st.textContent=`
 .t-moody .face.mface{position:relative;flex:none;width:84px;height:124px;aspect-ratio:auto;padding:24px 9px 24px 15px;border:1.2px solid #0c0907;border-radius:2px 5px 5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;overflow:visible;font-weight:400;
  background-image:linear-gradient(100deg,transparent 55%,rgba(255,214,140,.13))!important;box-shadow:inset 7px 0 0 rgba(0,0,0,.3),inset 8px 0 0 rgba(255,255,255,.07),3px 2px 0 -1px #e9dfc8,3px 2px 0 0 #0c0907,6px 4px 0 -1px #d6c9ad,6px 4px 0 0 #0c0907,8px 10px 16px rgba(0,0,0,.5)}
@@ -232,7 +217,6 @@ document.addEventListener('click',e=>{const f=e.target.closest('.scene [data-fra
 .t-moody .bk.flat.m.unread::after{top:auto;bottom:-11px;right:16px;height:16px;width:7px}
 .t-moody #now .reads{display:none}.t-moody #now{padding-bottom:22px}
 `;document.head.appendChild(st)}
-/* ---- open the book you're reading: set how far you are, and finish it with a little ceremony ---- */
 const MBMOOD=pc=>pc>=100?'The end':pc>=85?'The last chapters':pc>=60?'The plot thickens':pc>=45?'Halfway there':pc>=15?'Settling in':pc>0?'Just getting started':'Page one';
 const mbStack=(n,side)=>{let s=[];for(let i=1;i<=n;i++)s.push(`${side*i*1.6}px ${i*.9}px 0 0 ${i%2?'#e6dcc3':'#cbbf9f'}`);s.push(`${side*(n*1.6+1.2)}px ${n*.9+1}px 0 0 #0c0907`,`${side*6}px 14px 26px rgba(0,0,0,.55)`);return s.join(',')};
 function mBookOpen(b){if($('#mbk'))return;const [col,ink]=mcol(b);const [g1,g2]=subgenres(b);const o=g2||g1;const pc0=b.pc||0;let pc=pc0;
@@ -308,8 +292,6 @@ document.addEventListener('click',e=>{if(!isMoody())return;const f=e.target.clos
 @media (prefers-reduced-motion:reduce){.mbk-wrap,.mbk-cov{transition:none}}
 `;document.head.appendChild(st)}
 {const r2=render;render=function(){r2();fitCovers()}}
-/* ===== Version 20: the nightstand corner ===== */
-/* names for the three companions (tap a brass tag to rename them) */
 const PETS=()=>Object.assign({cow:'Hamish',cat:'Nyx',dragon:'Ember'},state.pets||{});
 const mTag=(k,cls)=>`<button type="button" class="mtag ${cls||''}" data-pet="${k}" aria-label="${esc(PETS()[k])}, tap to rename">${esc(PETS()[k])}</button>`;
 function petsEdit(){const P=PETS();open(`<button class="close" data-act="close" aria-label="Close">×</button><h2>Their names</h2><p class="fmsg">The highland cow by your nightstand, the cat asleep on your next book and the dragon on top of the bookcase.</p>
@@ -317,7 +299,6 @@ function petsEdit(){const P=PETS();open(`<button class="close" data-act="close" 
  <div class="row"><button class="btn pri" type="button" data-petsave="1">Save names</button></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pet]');if(t){e.stopPropagation();e.preventDefault();petsEdit();return}
  if(e.target.closest('[data-petsave]')){state.pets={cow:$('#pn-cow').value.trim()||'Hamish',cat:$('#pn-cat').value.trim()||'Nyx',dragon:$('#pn-dragon').value.trim()||'Ember'};persist();shut();render()}},true);
-/* the window behind the cow shows a little preview of the reading-session scene for the book you're reading */
 function nsKey(){const R=state.books.filter(b=>b.st==='reading');const b=R[0];const g=b?subgenres(b)[0]:'cls';const xm=curSeason()==='christmas';return xm&&g==='cls'?'fireside':(MSC.BYG[g]||'fireside')}
 function nsGarland(x0,x1,y0){let R=23;const rnd=()=>(R=R*16807%2147483647)/2147483647;const F=['#1c3326','#24402f','#2d4d38','#173024'];const L=x1-x0;const yy=x=>y0+Math.sin((x-x0)/L*Math.PI*2)**2*6;let g='';
  for(let x=x0;x<x1;x+=5)g+=MD.firBranch(x,yy(x)-1+rnd()*3,13+rnd()*6,(rnd()*40-20)+(rnd()<.5?0:180),F[(rnd()*4)|0]);
@@ -346,18 +327,14 @@ function frameRows(x,y,w,h,list){if(!list.length)return '';if(list.length<=3)ret
  <ellipse cx="44" cy="226" rx="42" ry="5" fill="#000" opacity=".35"/><path d="M6 224c0-10 16-14 38-14s38 4 38 14c0 5-16 7-38 7s-38-2-38-7z" fill="url(#tartan)" ${S}/><path d="M8 219c10 4 62 4 72 0" stroke="#0c0907" stroke-width=".8" opacity=".5" fill="none"/>
  ${empty?`<g transform="translate(234 146)"><path d="M-26 -2c10-6 20-6 26 -2c6-4 16-4 26 2l-2 2h-48z" fill="#ece3cf" ${S}/><path d="M0 -4v4" stroke="#0c0907" stroke-width=".8"/><path d="M-1 -4l-2 10l3-3l3 3l-2-10" fill="#8a1f2a" ${S} stroke-width=".6"/></g>`:''}
 </svg>`}}
-/* more than one book on the go: the first stands on the book stand, the rest lie in a little stack next to the cow */
 function nsStack(){if(!isMoody())return;const sc=$('#now .scene');const tb=sc&&sc.querySelector('.tbooks');if(!tb)return;const F=[...tb.querySelectorAll('.mface')];tb.querySelectorAll('.facemore').forEach(x=>x.remove());
  sc.querySelectorAll('.mstack').forEach(x=>x.remove());const R=state.books.filter(b=>b.st==='reading');const rest=R.filter(b=>!F[0]||b.id!==F[0].dataset.open);F.slice(1).forEach(f=>f.remove());
  if(rest.length){sc.insertAdjacentHTML('beforeend',`<div class="mstack">${rest.slice(0,5).map((b,i)=>{const [col,ink]=mcol(b);const [g1]=subgenres(b);return `<button type="button" class="mly g-${g1}" data-mly="${esc(b.id)}" style="background-color:${col};color:${ink};margin-left:${(hash('ly'+b.id)%9)-4}px" aria-label="Open ${esc(b.t)}"><span class="tt">${esc(b.t)}</span></button>`}).reverse().join('')}${rest.length>5?`<i class="mlymore">+${rest.length-5}</i>`:''}</div>`)}
  sc.querySelectorAll('.mtag').forEach(x=>x.remove())}
 document.addEventListener('click',e=>{const l=e.target.closest('[data-mly]');if(!l)return;e.stopPropagation();const b=find(l.dataset.mly);if(b)mBookOpen(b)},true);
-/* the cat gets a ball of wool, and a name tag on the shelf edge */
 {const cc0=catCell;catCell=function(){let h=cc0();if(!h)return h;
  const yarn=`<g class="cyarn"><path class="cthread" d="M42 -6c6 4 10 6 16 2" stroke="#b8495e" stroke-width="1" fill="none"/><g class="cball"><circle cx="64" cy="-9" r="9" fill="#b8495e" ${MD.S}/><path d="M56 -12c5-4 12-4 16 2M57 -5c4 3 10 3 14-1M60 -17c3 5 3 12 0 17M66 -18c-3 5-2 12 1 18" stroke="#7d2638" stroke-width=".9" fill="none"/><path d="M58 -13c3-2 6-3 9-2" stroke="#e9a3b0" stroke-width="1" fill="none"/></g></g>`;
  return h.replace('<g class="czz">',yarn+'<g class="czz">').replace('Wake the cat','Wake '+esc(PETS().cat))}}
-/* the dragon's name on a little plate */
-/* names live where you meet them: in the card that opens when you tap each one, and under "Names" in the footer */
 {const cc1=catCard;catCard=function(){cc1();if(!isMoody())return;const m=$('#panel .fmsg');if(m&&upNext())m.textContent=PETS().cat+' is curled up on your next book'}}
 {const cf0=cowForm;cowForm=function(){cf0();if(!isMoody())return;const p=$('#panel');if(p&&!p.querySelector('.mname'))(p.querySelector('h2')||p.firstElementChild).insertAdjacentHTML('beforebegin',`<p class="fmsg mname">${esc(PETS().cow)} is settling in to read with you</p>`)}}
 document.addEventListener('click',e=>{if(!isMoody()||!e.target.closest('#dragon'))return;setTimeout(()=>{const b=$('#dbub');if(b&&!b.hidden&&!b.querySelector('.dname'))b.insertAdjacentHTML('afterbegin',`<b class="dname">${esc(PETS().dragon)}</b>`)},40)});
