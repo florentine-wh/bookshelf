@@ -43,7 +43,7 @@
  const scal=uri(`<svg ${X} width='36' height='34'><rect width='36' height='16' fill='#e0502f'/><path d='M0 16a9 11 0 0 0 18 0z' fill='#f7c948' stroke='#17142a' stroke-width='1.500'/><path d='M18 16a9 11 0 0 0 18 0z' fill='#fff6e4' stroke='#17142a' stroke-width='1.500'/><path d='M0 15.500h36' stroke='#17142a' stroke-width='1.500'/><circle cx='9' cy='7.500' r='2.600' fill='#fff6e4'/><circle cx='27' cy='7.500' r='2.600' fill='#f7c948'/></svg>`);
  const st=document.createElement('style');st.textContent=`
 html.t-mid .case,html.t-pop .case{margin-top:150px;isolation:isolate}
-html.t-mid .case::before,html.t-pop .case::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-136px;height:150px;border-radius:18px 18px 0 0}
+html.t-mid .case::before,html.t-pop .case::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-136px;height:139px;border-radius:18px 18px 0 0}
 html.t-mid .case{background:${post} 5px 0/12px 60px repeat-y,${post} calc(100% - 5px) 0/12px 60px repeat-y,${post} 50% 0/12px 60px repeat-y,${plaster},linear-gradient(115deg,#f1e8d6,#e4d8bf 60%,#d9cbae)!important;box-shadow:none!important;border-radius:0 0 18px 18px;padding-bottom:0}
 html.t-mid .case::before{background:${post} 5px 84px/12px 60px no-repeat,${post} calc(100% - 5px) 84px/12px 60px no-repeat,radial-gradient(circle at 70% 70%,#fff4d6aa,#fff4d600 40%),${plaster},linear-gradient(#efe6d3,#f1e8d6)}
 @media(min-width:900px){html.t-mid .case{background:${post} 5px 0/12px 60px repeat-y,${post} calc(100% - 5px) 0/12px 60px repeat-y,${post} 33.300% 0/12px 60px repeat-y,${post} 66.600% 0/12px 60px repeat-y,${plaster},linear-gradient(115deg,#f1e8d6,#e4d8bf 60%,#d9cbae)!important}}
@@ -56,9 +56,9 @@ html.t-mid .lktop{position:absolute;left:0;right:0;top:-2px;height:12px;backgrou
 .lkbase{position:relative;margin:0 -6px;line-height:0;overflow:hidden;border-radius:0 0 18px 18px}.lkbase svg{display:block}@media(min-width:761px){.lkbase{margin:0 -14px 0 -38px}}
 @media(min-width:761px){html.t-mid .case,html.t-pop .case{padding-left:14px}html.t-mid .lkbase,html.t-pop .lkbase{margin:0 -14px}}
 html.t-pop .case{background:linear-gradient(90deg,#2b448f,#3f5fb5 5%,#3f5fb5 95%,#2b448f)!important;box-shadow:inset 0 0 0 2px #17142a,inset 0 0 0 5px #3f5fb5,inset 0 0 0 6.500px #f7c948!important;border-radius:14px 14px 18px 18px;padding-bottom:0}
-html.t-pop .case::before{background:radial-gradient(circle at 20px 20px,#fff6e4 0 3px,#0000 3.500px) 0 0/40px 40px,#ee9f93;top:-136px;height:160px;z-index:-1}
+html.t-pop .case::before{background:radial-gradient(circle at 20px 20px,#fff6e4 0 3px,#0000 3.500px) 0 0/40px 40px,#ee9f93;top:-136px;height:150px;z-index:-1}
 html.t-pop .vine,html.t-pop .cabinet,html.t-pop .dragon{z-index:2}
-html.t-pop .case::after{content:'';position:absolute;left:7px;right:7px;top:8px;height:34px;background:${scal} repeat-x center 0/36px 34px;pointer-events:none;z-index:0}
+html.t-pop .case::after{content:'';position:absolute;left:7px;right:7px;top:-2px;height:34px;background:${scal} repeat-x center 0/36px 34px;pointer-events:none;z-index:0}
 html.t-pop .shelves{background-color:#f3b8a8!important;background-image:${popShelf}!important;background-position:0 6px!important;background-size:60px 808px!important;box-shadow:inset 7px 0 0 -2px #17142a55,inset -7px 0 0 -2px #17142a33!important;border-radius:0!important}
 html.t-pop .plate svg{filter:sepia(1) saturate(5) hue-rotate(2deg) brightness(1.150)}
 html.t-mid .tag.bend,html.t-pop .tag.bend{color:#17110c}
