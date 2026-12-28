@@ -7,8 +7,11 @@ const stAdd=(iso,n)=>{const d=new Date(iso+'T12:00');d.setDate(d.getDate()+n);re
 const stMon=iso=>stAdd(iso,-((new Date(iso+'T12:00').getDay()+6)%7));
 const stPl=(n,w)=>n+' '+w+(n===1?'':'s');
 /* today without a stamp is still open: it doesn't end the run. The same goes for this week */
+/* weeks in a row brought over from Kindle: state.wk={n,m} is n weeks, up to and with the week that starts on Monday m.
+   Weeks after that need a reading day here */
+if(window.SHELF&&SHELF.skey==='shelf-f'&&state.wk===undefined)state.wk={n:192,m:'2026-12-28'};
 function streakOf(){const D=new Set(state.days||[]),t=today();let days=0,d=D.has(t)?t:stAdd(t,-1);const end=d;while(D.has(d)){days++;d=stAdd(d,-1)}
- const start=stAdd(d,1),W=new Set([...D].map(stMon));let weeks=0,w=stMon(t);if(!W.has(w))w=stAdd(w,-7);while(W.has(w)){weeks++;w=stAdd(w,-7)}
+ const start=stAdd(d,1),W=new Set([...D].map(stMon));const K=state.wk&&state.wk.n>0?state.wk:null;let weeks=0,w=stMon(t);if(!W.has(w)&&!(K&&w===K.m))w=stAdd(w,-7);while(W.has(w)&&!(K&&w<=K.m)){weeks++;w=stAdd(w,-7)}if(K&&w===K.m)weeks+=K.n;
  let best=0,run=0,last='';for(const x of [...D].sort()){run=last&&stAdd(last,1)===x?run+1:1;last=x;best=Math.max(best,run)}
  return {D,t,days,weeks,best,total:D.size,inRun:x=>days>0&&x>=start&&x<=end}}
 function stDay(x,S,dim){const d=new Date(x+'T12:00'),n=d.getDate(),read=S.D.has(x),h=hash('st'+x),fut=x>S.t;
@@ -27,13 +30,15 @@ function streakSheet(){const S=streakOf();stMonth=stMonth||S.t.slice(0,7);const 
  <div class="stop"><strong>${S.days}</strong><span><b>${S.days===1?'day':'days'} in a row</b><em>${stPl(S.weeks,'week')} in a row</em></span></div>
  <div class="smon"><button type="button" data-stmove="-1" aria-label="Month before">‹</button><b>${d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button type="button" data-stmove="1" aria-label="Month after"${stMonth>=S.t.slice(0,7)?' disabled':''}>›</button></div>
  ${ST_HEAD}${g}<div class="spock"><b>Best run: ${stPl(S.best,'day')}</b><span>${stPl(n,'day')} this month · ${S.total} in all</span></div></div>
- <p class="fmsg">Forgot to log a day? Tap it to stamp it. Tap a stamp to take it away.</p>`;
+ <p class="fmsg">Forgot to log a day? Tap it to stamp it. Tap a stamp to take it away.</p>
+ <form class="form" id="stkf"><label>Weeks in a row, if Kindle has counted more<span class="stkr"><input id="stk" type="number" inputmode="numeric" min="0" max="5000" value="${S.weeks||''}"><button class="btn pri" type="submit">Save</button></span></label></form>`;
  if($('#stcal')&&!$('#sheet').hidden)$('#panel').innerHTML=html;else open(html)}
 document.addEventListener('click',e=>{const day=e.target.closest('[data-stday]');
  if(day){const x=day.dataset.stday;if(x>today())return;state.days=state.days||[];const i=state.days.indexOf(x);if(i>=0)state.days.splice(i,1);else state.days.push(x);persist();const cal=!!day.closest('#stcal');render();if(cal)streakSheet();
   const el=document.querySelector((cal?'#stcal':'#streak')+` [data-stday="${x}"]`);if(el){el.focus({preventScroll:true});if(i<0)el.classList.add('fresh')}return}
  if(e.target.closest('[data-stopen]')){stMonth='';streakSheet();return}
  const mv=e.target.closest('[data-stmove]');if(mv){const d=new Date(stMonth+'-01T12:00');d.setMonth(d.getMonth()+ +mv.dataset.stmove);stMonth=stIso(d).slice(0,7);streakSheet()}});
+document.addEventListener('submit',e=>{if(e.target.id!=='stkf')return;e.preventDefault();e.stopPropagation();const n=parseInt($('#stk').value,10);state.wk=n>0?{n,m:stMon(today())}:null;persist();render();streakSheet()},true);
 {const r=render;render=function(){r.apply(this,arguments);streakTile()}}
 /* the app left open overnight: move on to the new day when it's brought back */
 {let seen=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==seen){seen=today();render()}})}
@@ -61,5 +66,6 @@ document.addEventListener('click',e=>{const day=e.target.closest('[data-stday]')
 .scard.big{margin:10px 0;padding-bottom:0}.smon{display:flex;align-items:center;justify-content:space-between;font-family:'American Typewriter','Courier New',monospace;font-size:16px}
 .smon button{width:44px;height:44px;border:0;background:none;color:var(--red);font-size:28px;line-height:1;cursor:pointer}.smon button:disabled{opacity:.25}
 .spock{margin:8px -12px 0;padding:14px 12px;display:grid;gap:3px;text-align:center;color:#f6e3bc;background:linear-gradient(#80373a,#6e2a2b 25%,#551e20);box-shadow:0 -3px 7px #3c220e66;font-family:'American Typewriter','Courier New',monospace}.spock span{font-size:14px;color:#ebcfa6}
+.stkr{display:flex;gap:8px;margin-top:6px}.stkr input{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){.sday.fresh .stp{animation:none}}`;document.head.appendChild(st)}
-document.addEventListener('DOMContentLoaded',()=>{const v=$('.appver');if(v)v.textContent='Version 31'});
+document.addEventListener('DOMContentLoaded',()=>{const v=$('.appver');if(v)v.textContent='Version 32'});
