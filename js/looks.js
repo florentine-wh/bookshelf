@@ -7,6 +7,13 @@
  const POP=['gumball','lava','camera','alarm','skate','terrazzo','cactus','boxes','disco','printpop','frog','cupstack','budvase','candles3','mouse','domelamp','wradio'];
  const ALSO={m:['glasslamp','candles3','mouse','bookhouse','cupstack','turntable','alarm'],a:['glasslamp','bookhouse','mouse','candles3','cupstack'],c:['frog','mouse','bookhouse','cupstack','budvase','candles3','woodbirds','enamelpot','glasslamp']};
  window.NEWDEC=(mode,g)=>ALSO[mode]?share(ALSO[mode],g,2):[];
+ /* once a look has shown all its own pieces, it borrows from its neighbours before anything comes back */
+ const OLD=['frame','crystals','potions','jar','cloche','teapot','teatin','lantern','letters','polaroids','perfume','record','hourglass','globe','trophy','jewelDish','matchJar','clock','diffuser','terrarium'],GOTH=['bookhouse','glasslamp','candlestick','ink','roses','bust','telescope'];
+ /* signature pieces: these belong to one look only and are never borrowed */
+ const OWN={m:['crystals','potions','perfume','roses','cloche','jewelDish','matchJar','diffuser','p_moons','bookhouse'],a:['raven','bust','telescope','ink','globe','candlestick','letters','hourglass','trophy','p_oldmap'],c:['frog','enamelpot','teapot','teatin','jar','p_hoop','p_plate','budvase'],d:['turntable','wradio','woodbirds','printabs','minichair','donutvase','archmodel','toycar','cutting','p_sun','p_rattan'],p:['gumball','lava','camera','skate','terrazzo','cactus','boxes','disco','printpop','alarm']};
+ window.ownOnly=(m,L)=>{const no=new Set(Object.entries(OWN).filter(([k])=>k!==m).flatMap(([,v])=>v));return [...new Set(L)].filter(x=>!no.has(x))};
+ window.OWNDEC=OWN;
+ window.MOREDEC=M=>ownOnly(M||render._m||'m',more0(M));const more0=M=>{const m=M||render._m||'m',A=[...new Set([...(m==='d'||m==='p'?[...MID,...POP]:[...(OWN[m]||[]).filter(x=>MDBOX[x]),...ALSO.m,...ALSO.a,...ALSO.c,...GOTH,'turntable','wradio','woodbirds','enamelpot','alarm','camera','budvase','archmodel','minichair','cactus','terrazzo']),...OLD,...(window.PRINTS?PRINTS():[])])];return m==='d'?A.filter(x=>!['gumball','lava','skate','disco','printpop','crystals','potions','cloche','perfume','trophy'].includes(x)):m==='p'?A.filter(x=>!['cloche','hourglass','letters'].includes(x)):A};
  const some=L=>g=>{const r=share(L,g,2);return r.length>4?r:L.slice()};
  window.LOOKX={
  d:{id:'mid',name:'Mid-century',dec:some(MID),pal:['#e9dfc9','#d8c7a2','#1f3f42','#2f5f63','#7d8440','#4d5a34','#cf9226','#c9702f','#a5432b','#6b2a24','#1f2c40','#8fb0b3','#d9a79a','#3a2a20','#f3ecdc','#b98a5a','#54433a','#94a58a'],ink:['#f3e6c8','#e8c27a','#f6efdf','#f2b27a']},
