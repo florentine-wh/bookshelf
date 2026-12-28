@@ -105,7 +105,8 @@ function looksSwap(mode){const X=window.LOOKX&&LOOKX[mode];for(const g in MDBY){
  if(mode==='m')L=L.filter(x=>!['bust','raven','telescope'].includes(x));
  if(window.NEWDEC)L=[...NEWDEC(mode,g),...L];if(X)L=X.dec(g);
  if(mode==='c'){L=L.filter(x=>!['candlestick','ink'].includes(x));L=[...WHIM.filter((_,i)=>hash(g+i)%3===0),...L]}
- MDBY[g]=[...new Set(L)]}
+ if(window.MOREDEC&&window.PRINTS){const O=MOREDEC.call(null,mode);L=[...L,...O.filter((x,i)=>x.startsWith('p_')&&hash(g+x)%5===0)]}
+ MDBY[g]=window.ownOnly?ownOnly(mode,[...L,...(OWNDEC[mode]||[]).filter(x=>MDBOX[x]&&hash(g+x)%3===0)]):[...new Set(L)]}
  if(mode==='c')MDBY.cls=[...new Set([...WHIM.slice(0,5),...MDBY.cls])];
  const P=X||(mode==='a'?ACAD:mode==='c'?LIGHT:MOODY0);MPAL.splice(0,MPAL.length,...P.pal);MINK.splice(0,MINK.length,...P.ink)}
 /* Classic letters in deep colours (forest green, plum, burgundy, navy, walnut, teal) instead of black */
@@ -158,8 +159,11 @@ html.t-light .jump{background:#f3ead8;color:#6a1b2c;border-color:#b0865a}
 /* ---- Android: an "Install app" link in the footer when Chrome offers to install the shelf ---- */
 {let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;const t=$('.bktools');if(t&&!$('#inst')){t.insertAdjacentHTML('beforeend',' · <button class="lnk" id="inst" type="button">Install the app</button>');$('#inst').onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(x){}ev=null;const b=$('#inst');if(b)b.remove()}}});
  addEventListener('appinstalled',()=>{const b=$('#inst');if(b)b.remove()})}
+/* ---- the whole page follows the look: its colours, pattern and lettering live in css/skin.css ---- */
+const SKINS={m:['moody','#121816'],a:['acad','#1c0e11'],c:['classic','#4c6340'],d:['mid','#1f4a4b'],p:['pop','#2f4fae']};
+function skin(H,mode){const [k,c]=SKINS[mode]||SKINS.m;if(H.dataset.skin!==k)H.dataset.skin=k;const m=$('meta[name=theme-color]');if(m&&m.content!==c)m.content=c;try{localStorage.setItem('skin'+location.pathname.split('/').pop(),k)}catch(e){}}
 /* ---- hook into rendering ---- */
 {const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':(window.newLook&&newLook())||'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
- const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');H.classList.toggle('t-acad',ac);H.classList.toggle('t-mid',mode==='d');H.classList.toggle('t-pop',mode==='p');r4();acadDress();if(window.lookDress)lookDress(mode)}}
-{const v=$('.appver');if(v)v.textContent='Version 34'}
+ const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');H.classList.toggle('t-acad',ac);H.classList.toggle('t-mid',mode==='d');H.classList.toggle('t-pop',mode==='p');skin(H,mode);r4();acadDress();if(window.lookDress)lookDress(mode)}}
+{const v=$('.appver');if(v)v.textContent='Version 35'}
 window._boot=0;render();document.documentElement.classList.add('rdy');
