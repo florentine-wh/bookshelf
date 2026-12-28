@@ -151,7 +151,7 @@ function catCard(){const nx=upNext();if(!nx){shut();return}
 document.addEventListener('click',e=>{if(e.target.closest('#upcat')){const c=$('#upcat');c.classList.add('awake');setTimeout(catCard,450);setTimeout(()=>c&&c.classList.remove('awake'),2600);return}
  const g=e.target.closest('[data-catgo]');if(g){const b=find(g.dataset.catgo);if(b){setStatus(b,'reading');persist();shut();render()}return}
  if(e.target.closest('[data-catnext]')){nextOff++;render();catCard()}});
-{const r1=render;render=function(){r1();applyCab();if(isMoody()){moodyDecor();const sh=$('#shelves');if(sh&&!sh.querySelector('.empty'))sh.insertAdjacentHTML('beforeend',catCell())}}}
+{const r1=render;render=function(){r1();applyCab();if(isMoody()){const sh=$('#shelves');if(window._same)sh.querySelectorAll('.mcat').forEach(x=>x.remove());else moodyDecor();if(sh&&!sh.querySelector('.empty'))sh.insertAdjacentHTML('beforeend',catCell())}}}
 /* ===== Version 19 ===== */
 /* even decor: the books are laid out first, then plants and trinkets go into the gaps at the ends of the shelves,
    at a random spot along each shelf, so nothing wraps onto the next shelf and leaves a hole */
@@ -171,10 +171,10 @@ moodyDecor=function(){const sh=$('#shelves');if(!sh)return;
  const gOf=c=>{const bk=c&&c.querySelector('.bk');return (bk&&(bk.className.match(/\bg-(\w+)/)||[])[1])||'cls'};
  const pickK=(g,maxW,late)=>{const fits=k=>MDBOX[k]&&mdW(k)<=maxW;let k=null;
   if(seas.length&&(rnd()<.3||late)){const s=seas.find(fits);if(s){seas.splice(seas.indexOf(s),1);k=s}}
-  if(!k&&rnd()<.55){const P=MDPLANTS.filter(x=>!recent.includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
-  if(!k){const F=L=>L.filter(x=>!used.has(x)&&fits(x));let A=F(MDBY[g]||MDBY.cls);if(!A.length)A=F(Object.values(MDBY).flat());if(A.length)k=A[Math.floor(rnd()*A.length)]}
-  if(!k){const P=MDPLANTS.filter(x=>!recent.includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
-  if(k){if(!MDPLANTS.includes(k))used.add(k);recent.push(k);if(recent.length>5)recent.shift()}return k};
+  if(!k&&rnd()<.45){const P=MDPLANTS.filter(x=>!recent.slice(-5).includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
+  if(!k){const F=L=>L.filter(x=>!used.has(x)&&fits(x));let A=F(MDBY[g]||MDBY.cls);if(!A.length)A=F(Object.values(MDBY).flat());if(!A.length){used.clear();recent.forEach(x=>used.add(x));A=F(Object.values(MDBY).flat())}if(A.length)k=A[Math.floor(rnd()*A.length)]}
+  if(!k){const P=MDPLANTS.filter(x=>!recent.slice(-5).includes(x)&&fits(x));if(P.length)k=P[Math.floor(rnd()*P.length)]}
+  if(k){if(!MDPLANTS.includes(k))used.add(k);recent.push(k);if(recent.length>10)recent.shift()}return k};
  /* plan the shelves one by one: about every other shelf reserves room for one piece, the books fill the rest */
  const plan=[];let i=0;
  while(i<kids.length){acc+=dens;let k=null;if(acc>=1){acc-=1;k=pickK(gOf(kids[i]),Math.min(110,R*.4),i>kids.length*.75)}
@@ -188,9 +188,9 @@ moodyDecor=function(){const sh=$('#shelves');if(!sh)return;
  const all=[...sh.children].filter(c=>c.classList.contains('cell')&&!c.classList.contains('mcat'));const rows=[];let cur=null;
  all.forEach(c=>{const t=c.offsetTop;if(!cur||Math.abs(t-cur.t)>20){cur={t,cells:[],end:0};rows.push(cur)}cur.cells.push(c);cur.end=Math.max(cur.end,c.offsetLeft+c.offsetWidth)});
  const RR=sh.clientWidth-parseFloat(getComputedStyle(sh).paddingRight)-4;
- rows.slice(0,-1).forEach(r=>{let gap=RR-r.end;let n=0;while(gap>=80&&n++<3){const k=pickK(gOf(r.cells[r.cells.length-1]),gap,false);if(!k)break;const at=Math.floor(rnd()*r.cells.length);const el=document.createElement('div');el.className='cell mdc';el.innerHTML=mdSvg(k);r.cells[Math.max(0,at)].after(el);gap-=mdW(k)}})};
+ rows.slice(0,-1).forEach(r=>{let gap=RR-r.end;let n=0;while(gap>=(window.NEWDEC?44:80)&&n++<3){const k=pickK(gOf(r.cells[r.cells.length-1]),gap,false);if(!k)break;const at=Math.floor(rnd()*r.cells.length);const el=document.createElement('div');el.className='cell mdc';el.innerHTML=mdSvg(k);r.cells[Math.max(0,at)].after(el);gap-=mdW(k)}})};
 /* when the zoom or screen width changes, the shelves re-flow, so the decor is placed again */
-{let lw=0,tm=0;try{new ResizeObserver(()=>{const sh=$('#shelves');if(!sh||!isMoody())return;const w=sh.clientWidth;if(!lw){lw=w;return}if(Math.abs(w-lw)<2)return;lw=w;clearTimeout(tm);tm=setTimeout(()=>{moodyDecor();fitTitles();try{ivy()}catch(e){}},120)}).observe($('#shelves'))}catch(e){}}
+{let lw=0,tm=0;try{new ResizeObserver(()=>{const sh=$('#shelves');if(!sh||!isMoody())return;const w=sh.clientWidth;if(!lw){lw=w;return}if(Math.abs(w-lw)<2)return;lw=w;clearTimeout(tm);tm=setTimeout(()=>{if(performance.now()-(window._zoomed||-9e9)<900)return;moodyDecor();fitTitles();try{ivy()}catch(e){}},120)}).observe($('#shelves'))}catch(e){}}
 /* ---- the book you're reading: a proper illustrated cover ---- */
 {const fc0=face;face=function(b){if(!isMoody())return fc0(b);const [col,ink]=mcol(b);const [g1,g2]=subgenres(b);const o=g2||g1;
  return `<button class="face mface g-${g1}" data-open="${esc(b.id)}" style="background-color:${col};color:${ink}" aria-label="Open ${esc(b.t)}"><i class="mfo t">${oTop(o)}</i><span class="tt mft">${esc(b.t)}</span><i class="mfl"></i><small class="mfa">${esc(b.a2||b.a)}</small><i class="mfo b">${oBot(o)}</i><i class="mrib"></i><i class="mstand"></i></button>`}}
