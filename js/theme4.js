@@ -54,8 +54,9 @@ function acadDress(){const on=isAcad();document.documentElement.classList.toggle
 {const rd=renderDragon;renderDragon=function(){rd();if(isAcad()){const d=$('#dragon');if(d&&!d.querySelector('.dmagic'))d.insertAdjacentHTML('beforeend',DMAGIC())}}}
 /* ---- the shelf-look picker gains Dark academia (stored as the Moody library with an academia variant) ---- */
 {const sel=$('#shelflook');if(sel&&!sel.querySelector('[value=academia]')){sel.insertAdjacentHTML('beforeend','<option value="academia">Dark academia</option>');
- const sync=()=>{sel.value=isAcad()?'academia':lookNow()};sync();
- sel.addEventListener('change',e=>{e.stopImmediatePropagation();const v=sel.value;if(v==='academia'){state.theme='moody';state.vari='academia'}else{state.theme=v;delete state.vari}persist();render();sync()},true)}}
+ if(window.LOOKX)for(const k in LOOKX)sel.insertAdjacentHTML('beforeend',`<option value="${LOOKX[k].id}">${LOOKX[k].name}</option>`);
+ const extra=v=>window.LOOKX&&Object.values(LOOKX).some(x=>x.id===v);const sync=()=>{sel.value=isAcad()?'academia':lookNow()==='moody'&&extra(state.vari)?state.vari:lookNow()};sync();
+ sel.addEventListener('change',e=>{e.stopImmediatePropagation();const v=sel.value;if(v==='academia'||extra(v)){state.theme='moody';state.vari=v}else{state.theme=v;delete state.vari}(window.softly||(f=>f()))(()=>{persist();sync()})},true)}}
 /* ---- Classic, lighter and more whimsical: honey-oak bookcase, eucalyptus instead of fir, light nightstand ---- */
 {const st=document.createElement('style');st.textContent=`
 html.t-light .case{background:linear-gradient(90deg,#9c7349,#b0865a 6%,#ab8156 50%,#b0865a 94%,#966e45)!important;box-shadow:inset 0 0 0 3px #c9a172,inset 0 0 0 6px #8a6440,inset 0 0 0 7px #e2c290,0 2px 0 1px #b38a5c,0 18px 0 -4px #5a3f26,0 24px 30px -12px #0009!important}
@@ -72,7 +73,7 @@ function eucaGarland(x0,x1,y0){let R=31;const rnd=()=>(R=R*16807%2147483647)/214
   g+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)})"><path d="M0 0L11 0" stroke="#6d7f63" stroke-width=".7"/>${[3,6.5,10].map((d,i)=>`<ellipse cx="${d}" cy="${i%2?2.4:-2.4}" rx="2.6" ry="2.2" fill="${c}" stroke="#4d5e47" stroke-width=".4"/>`).join('')}</g>`}
  for(let x=x0+10,i=0;x<x1;x+=22,i++)g+=MD.glow(x,yy(x)+3,6,.45)+`<circle class="bulb" cx="${x}" cy="${(yy(x)+3).toFixed(1)}" r="1.5" fill="#fff0c0" style="animation-delay:${(i*.41)%3.6}s"/>`;
  return g+MD.orange(x0+L*.28,yy(x0+L*.28)+4,6)+MD.orange(x0+L*.78,yy(x0+L*.78)+4,6)}
-{const l4=lights;lights=function(){if(!richClassic())return l4();window._noRich=1;try{l4()}finally{window._noRich=0}}}
+{const l4=lights;lights=function(){if(!richClassic()||window.NEWGARL)return l4();window._noRich=1;try{l4()}finally{window._noRich=0}}}
 {const g0=nsGarland;nsGarland=function(a,b,c){return richClassic()?eucaGarland(a,b,c):g0(a,b,c)}}
 /* the nightstand corner in light oak, a cream window, sage curtains and a mustard lamp */
 const EUCJUG=`<g><path d="M-7 0c-3-8-3-15 0-20h14c3 5 3 12 0 20z" fill="#e9dfc9" stroke="#3a2b1d" stroke-width=".8"/><path d="M-6 -12h12" stroke="#9fb59a" stroke-width="1.6"/>${[[-10,-42,-20],[2,-46,6],[12,-38,24]].map(([x,y,a])=>`<path d="M0 -19Q${x*.5} ${y*.6} ${x} ${y}" stroke="#6d7f63" stroke-width=".8" fill="none"/>`+[.25,.45,.65,.85].map((t,i)=>`<ellipse cx="${(x*t+(i%2?2.4:-2.4)).toFixed(1)}" cy="${(-19+(y+19)*t).toFixed(1)}" rx="2.6" ry="2.2" fill="${['#9fb59a','#b7c8b0','#8aa38a'][i%3]}" stroke="#4d5e47" stroke-width=".4"/>`).join('')).join('')}</g>`;
@@ -86,7 +87,7 @@ const EUCJUG=`<g><path d="M-7 0c-3-8-3-15 0-20h14c3 5 3 12 0 20z" fill="#e9dfc9"
 /* shelf decor: some of the original whimsical pieces join the trinkets (the hedgehog, toadstools, the owl, the snail...) */
 const WHIM=[];{const pick=[0,1,5,8,9,17,19,21,23,28,35];pick.forEach((i,n)=>{const sv=DEC[i];if(!sv)return;const m=sv.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!m)return;
  const w=+m[1],h=+m[2],k='whim'+n,sc=Math.min(.9,86/h),inner=sv.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
- MDBOX[k]=[0,0,+(w*sc).toFixed(1),+(h*sc).toFixed(1)];MD.P[k]=()=>`<g transform="scale(${sc.toFixed(3)})">${inner}</g>`;WHIM.push(k)})}
+ MDBOX[k]=[0,0,+(w*sc).toFixed(1),+(h*sc).toFixed(1)];MD.P[k]=()=>`<g transform="scale(${sc.toFixed(3)})" stroke="#2b1d14" stroke-width="1.7" stroke-linejoin="round">${inner}</g>`;WHIM.push(k)})}
 /* Dark academia pieces: a plaster bust with a laurel, a raven on old books, a brass telescope */
 {const K='#0c0907',S=`stroke="${K}" stroke-width="1.2" stroke-linejoin="round"`,G='#c9a55e';
  Object.assign(MDBOX,{bust:[-17,-64,34,64],raven:[-22,-50,44,50],telescope:[-24,-62,48,62]});
@@ -99,13 +100,14 @@ const WHIM=[];{const pick=[0,1,5,8,9,17,19,21,23,28,35];pick.forEach((i,n)=>{con
 /* which trinkets belong to which look: shared ones stay, Moody keeps its perfume and roses, Dark academia gets the bust,
    raven and telescope, Classic gets the whimsical woodland pieces */
 const MOODYONLY=['perfume','roses','jewelDish','diffuser','matchJar','crystals'],ACADONLY=['bust','raven','telescope','candlestick','ink','hourglass','globe','lantern'];
-function looksSwap(mode){for(const g in MDBY){let L=MOODY0.by[g].slice();if(mode!=='m')L=L.filter(x=>!MOODYONLY.includes(x));
+function looksSwap(mode){const X=window.LOOKX&&LOOKX[mode];for(const g in MDBY){let L=MOODY0.by[g].slice();if(mode!=='m')L=L.filter(x=>!MOODYONLY.includes(x));
  if(mode==='a'){L=L.filter(x=>!ACADONLY.includes(x));L=[...ACADONLY.filter((x,i)=>hash(g+x)%3!==0||i<3),...L]}
  if(mode==='m')L=L.filter(x=>!['bust','raven','telescope'].includes(x));
+ if(window.NEWDEC)L=[...NEWDEC(mode,g),...L];if(X)L=X.dec(g);
  if(mode==='c'){L=L.filter(x=>!['candlestick','ink'].includes(x));L=[...WHIM.filter((_,i)=>hash(g+i)%3===0),...L]}
  MDBY[g]=[...new Set(L)]}
  if(mode==='c')MDBY.cls=[...new Set([...WHIM.slice(0,5),...MDBY.cls])];
- const P=mode==='a'?ACAD:mode==='c'?LIGHT:MOODY0;MPAL.splice(0,MPAL.length,...P.pal);MINK.splice(0,MINK.length,...P.ink)}
+ const P=X||(mode==='a'?ACAD:mode==='c'?LIGHT:MOODY0);MPAL.splice(0,MPAL.length,...P.pal);MINK.splice(0,MINK.length,...P.ink)}
 /* Classic letters in deep colours (forest green, plum, burgundy, navy, walnut, teal) instead of black */
 {const LINK=['#24452e','#43285a','#6a1b2c','#1d3550','#4e2f18','#1f4547'];const m0=mcol;mcol=function(b){const r=m0(b);if(render._m!=='c')return r;const [c,,h]=r;
  const pref=LINK[(h>>>7)%LINK.length];const opts=[pref,...LINK.filter(x=>x!==pref),'#fbf6ea','#f3e6c8'];const ink=opts.find(x=>cr(x,c)>=3.8)||opts.sort((x,y)=>cr(y,c)-cr(x,c))[0];return [c,ink,h]}}
@@ -134,10 +136,12 @@ html.t-light .jump{background:#f3ead8;color:#6a1b2c;border-color:#b0865a}
 /* ---- switching between All / To read / Reading / Finished / Wishlist clears the search, so every book shows again ---- */
 {const st=$('#stat');if(st)st.addEventListener('click',e=>{if(!e.target.closest('button')||!ui.q)return;ui.q='';const q=$('#q');if(q)q.value=''},true)}
 /* ---- Android: the back button closes a book card, the opened book or the reading scene instead of leaving the app ---- */
-{let popping=0;const o0=open;open=function(h,id){const was=$('#sheet').hidden;o0(h,id);if(was)try{history.pushState({bs:'sheet'},'')}catch(e){}};
- const s0=shut;shut=function(){s0();if(!popping&&history.state&&history.state.bs==='sheet')try{history.back()}catch(e){}};
+{let popping=0,skip=0;const back=()=>{skip++;try{history.back()}catch(e){skip--}};const o0=open;open=function(h,id){const was=$('#sheet').hidden;o0(h,id);if(was)try{history.pushState({bs:'sheet'},'')}catch(e){}};
+ const s0=shut;shut=function(){s0();if(!popping&&history.state&&history.state.bs==='sheet')back()};
+ const a0=ambOpen;ambOpen=function(s){a0(s);setTimeout(()=>{if(!$('#amb').hidden&&!(history.state&&history.state.bs==='amb'))try{history.pushState({bs:'amb'},'')}catch(e){}},500)};
+ const c0=ambClose;ambClose=function(s){const was=!$('#amb').hidden;c0(s);if(was&&!popping&&history.state&&history.state.bs==='amb')back()};
  const m0=mBookOpen;mBookOpen=function(b){const was=!$('#mbk');m0(b);if(was&&$('#mbk'))try{history.pushState({bs:'book'},'')}catch(e){}};
- addEventListener('popstate',()=>{popping=1;try{if($('#mbk')){dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))}else if(!$('#sheet').hidden){shut()}else{const a=$('#amb');if(a&&!a.hidden){const h=$('#ambhide');if(h)h.click()}}}finally{popping=0}})}
+ addEventListener('popstate',()=>{if(skip){skip--;return}popping=1;try{if($('#mbk')){dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))}else if(!$('#sheet').hidden){shut()}else{const a=$('#amb');if(a&&!a.hidden){const h=$('#ambhide');if(h)h.click()}}}finally{popping=0}})}
 /* ---- barcode scanning with the camera where the phone's browser can read barcodes (Chrome on Android) ---- */
 {const can='BarcodeDetector' in window&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
  const st=document.createElement('style');st.textContent=`.scanb{white-space:nowrap}.scanov{position:fixed;inset:0;z-index:60;background:#000d;display:grid;place-items:center;padding:20px}
@@ -155,7 +159,7 @@ html.t-light .jump{background:#f3ead8;color:#6a1b2c;border-color:#b0865a}
 {let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;const t=$('.bktools');if(t&&!$('#inst')){t.insertAdjacentHTML('beforeend',' · <button class="lnk" id="inst" type="button">Install the app</button>');$('#inst').onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(x){}ev=null;const b=$('#inst');if(b)b.remove()}}});
  addEventListener('appinstalled',()=>{const b=$('#inst');if(b)b.remove()})}
 /* ---- hook into rendering ---- */
-{const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
- const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');r4();acadDress()}}
-{const v=$('.appver');if(v)v.textContent='Version 27'}
+{const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':(window.newLook&&newLook())||'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
+ const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');H.classList.toggle('t-acad',ac);H.classList.toggle('t-mid',mode==='d');H.classList.toggle('t-pop',mode==='p');r4();acadDress();if(window.lookDress)lookDress(mode)}}
+{const v=$('.appver');if(v)v.textContent='Version 34'}
 window._boot=0;render();document.documentElement.classList.add('rdy');
