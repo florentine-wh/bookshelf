@@ -165,5 +165,5 @@ function skin(H,mode){const [k,c]=SKINS[mode]||SKINS.m;if(H.dataset.skin!==k)H.d
 /* ---- hook into rendering ---- */
 {const r4=render;render=function(){const ac=isAcad(),mode=ac?'a':richClassic()?'c':(window.newLook&&newLook())||'m';if(mode!==render._m){looksSwap(mode);render._m=mode;try{gMemo.clear()}catch(e){}}
  const H=document.documentElement;H.classList.toggle('t-rich',isMoody());H.classList.toggle('t-light',mode==='c');H.classList.toggle('t-acad',ac);H.classList.toggle('t-mid',mode==='d');H.classList.toggle('t-pop',mode==='p');skin(H,mode);r4();acadDress();if(window.lookDress)lookDress(mode)}}
-{const v=$('.appver');if(v)v.textContent='Version 35'}
+{const v=$('.appver');if(v)v.textContent='Version 36'}
 window._boot=0;render();document.documentElement.classList.add('rdy');
