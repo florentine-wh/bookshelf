@@ -20,7 +20,7 @@ const RCW=1080,RCH=1920;
 const RCP={moody:{bg:'#141a17',bg2:'#0c100e',pat:'#c9a55e14',ink:'#f2e8d0',soft:'#c9bda0',gold:'#d9b46a',w1:'#5a3c26',w2:'#3a2618',w3:'#1c120b'},
  acad:{bg:'#241014',bg2:'#130709',pat:'#c9a55e17',ink:'#f2e8d0',soft:'#cdb9a4',gold:'#d9b46a',w1:'#5a3c26',w2:'#38231a',w3:'#1a0f0a'},
  light:{bg:'#f3ead6',bg2:'#e6d8ba',pat:'#7e94792b',ink:'#33241a',soft:'#6b543c',gold:'#8a4a22',w1:'#c99a66',w2:'#a87a4b',w3:'#6f4c2c'}};
-const rcPal=()=>{const H=document.documentElement.classList;return RCP[H.contains('t-acad')?'acad':H.contains('t-light')?'light':'moody']};
+const rcPal=()=>{const H=document.documentElement.classList;return RCP[H.contains('t-mid')?'mid':H.contains('t-pop')?'pop':H.contains('t-acad')?'acad':H.contains('t-light')?'light':'moody']};
 const RF={num:'700 {}px "Bodoni Moda",Didot,Georgia,serif',cap:'500 {}px Cinzel,Georgia,serif',txt:'400 {}px "Crimson Text",Georgia,serif',it:'italic 400 {}px Lora,Georgia,serif',ty:'700 {}px "American Typewriter","Courier New",monospace'};
 function rcT(c,t,x,y,f,size,color,max,align){t=String(t);let s=size;c.textAlign=align||'center';c.textBaseline='alphabetic';c.font=RF[f].replace('{}',s);
  while(max&&s>22&&c.measureText(t).width>max){s-=2;c.font=RF[f].replace('{}',s)}c.fillStyle=color;c.fillText(t,x,y);return c.measureText(t).width}
@@ -120,4 +120,4 @@ function rcTile(){const y=rcYear(),m=new Date();const n=yearCount(y).total,side=
 .rcctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rcctl button{min-height:44px;padding:9px 15px;border-radius:999px;border:1.5px solid #c99b49;background:none;color:#f3ead8;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer}.rcctl .go{background:#e9c77e;color:#2a211b;border-color:#e9c77e}
 #rcq{width:100%;margin:4px 0 8px}.rclist{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}.rclist li{display:flex;border-bottom:1px solid #8883}.rclist button{background:none;border:0;color:inherit;cursor:pointer;min-height:50px}
 .rclist [data-rcf]{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:6px 2px;font:500 14px Nunito,system-ui,sans-serif}.rclist i{font-style:normal;font-size:24px;opacity:.25}.rclist [aria-pressed=true] i{opacity:1;color:#d9707e}.rclist b{display:block;font-size:16px}.rcno{width:44px;font-size:22px;opacity:.6}.rcdone{padding-top:12px}`;document.head.appendChild(st)}
-document.addEventListener('DOMContentLoaded',()=>{const v=$('.appver');if(v)v.textContent='Version 33'});
+document.addEventListener('DOMContentLoaded',()=>{const v=$('.appver');if(v)v.textContent='Version 34'});
