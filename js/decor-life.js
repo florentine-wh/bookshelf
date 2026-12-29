@@ -153,8 +153,9 @@ const lifeMode=()=>render._m||'m';
  /* the prints, mirrors and plates can also stand on the shelf as a piece of their own */
  for(const k in BACK){const [w,h,f]=BACK[k];MDBOX['p_'+k]=[-w/2,-h,w,h];P['p_'+k]=()=>f(hash(k+lifeMode())%4)}
  window.PRINTS=()=>(SETS[lifeMode()]||SETS.m).b.map(k=>'p_'+k);
- const svg=(o,cls,style,sc,k,v)=>{const [w,h,fn]=o,top=cls.includes('lh');return `<svg class="${cls}" data-k="${k||''}" width="${R(w*sc)}" height="${R(h*sc)}" viewBox="${-w/2} ${top?0:-h} ${w} ${h}" style="${style}" aria-hidden="true">${top&&"cdp".includes(lifeMode())?fn(v||0).replace(/stroke="#(f3ead6|cbb994)"/g,'stroke="#8f744e"'):fn(v||0)}</svg>`};
+ const svg=(o,cls,style,sc,k,v)=>{const [w,h,fn]=o,top=cls.includes('lh');return `<svg class="${cls}" data-k="${k||''}" data-v="${v||0}" width="${R(w*sc)}" height="${R(h*sc)}" viewBox="${-w/2} ${top?0:-h} ${w} ${h}" style="${style}" aria-hidden="true">${top&&"cdp".includes(lifeMode())?fn(v||0).replace(/stroke="#(f3ead6|cbb994)"/g,'stroke="#8f744e"'):fn(v||0)}</svg>`};
  {const m0=mdSvg;mdSvg=k=>m0(k).replace('<svg ',`<svg data-k="${k}" `)}
+ window.LIFE={COMP,PERCH,HANG,svg,pot:n=>{potN=n}};
  function lifeDress(){const sh=$('#shelves');if(!sh)return;sh.querySelectorAll('.lf').forEach(x=>x.remove());const Q=SETS[lifeMode()]||SETS.m;let s=hash('life'+sh.children.length)%2147483646+1;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   const V={},deck=(L,max)=>{const used={},at={};return (ok,row)=>{const A=L.filter(k=>ok(k)&&(used[k]||0)<max&&!(at[k]||[]).some(y=>Math.abs(y-row)<10));if(!A.length)return null;const lo=Math.min(...A.map(k=>used[k]||0)),B=A.filter(k=>(used[k]||0)===lo),k=B[Math.floor(rnd()*B.length)];V[k]=used[k]||0;used[k]=V[k]+1;(at[k]=at[k]||[]).push(row);return k}};
   const big=Math.max(3,Math.ceil(sh.children.length/220));const nb=deck(Q.b,big),nh=deck(Q.h,big),nc=deck(Q.c,big),np=deck(Q.p,Math.max(2,big-1));
