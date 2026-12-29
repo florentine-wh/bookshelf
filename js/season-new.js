@@ -62,9 +62,18 @@
  <g class="zz" opacity="0" fill="#d8cfb8" stroke="${K}" stroke-width=".4" font-family="Georgia,serif" font-style="italic"><text x="50" y="82" font-size="13">z</text><text x="42" y="70" font-size="10">z</text></g>
  <g class="hearts" opacity="0" fill="#e2707c" stroke="${K}" stroke-width=".7"><path d="M52 76c-3-4-8-1-5 3l5 5l5-5c3-4-2-7-5-3z"/><path d="M66 62c-2-3-5-1-3.500 2l3.500 3.500l3.500-3.500c1.500-3-1.500-5-3.500-2z"/></g>
  <g class="spark" opacity="0" fill="#ffd98a"><path d="M48 74l1.600 4l4 1.600l-4 1.600l-1.600 4l-1.600-4l-4-1.600l4-1.600z"/><path d="M130 48l1.100 2.800l2.800 1.100l-2.800 1.100l-1.100 2.800l-1.100-2.800l-2.800-1.100l2.800-1.100z"/></g></svg>`}
+ /* the dragon takes on the colours of the look (Classic keeps the green one). Never for Leonore: she has her own dragon, below.
+    order: light, body, lower body, lines, tail, shade, shine, belly, belly lines, spikes, wing light, wing dark, wing lines */
+ const DGC=[GL,GN,'#86ae6d',GD,'#94ba78','#4f7a48','#e6f2c4',BE,'#c9ad77',PE,'#fbe2c0','#e8b48c','#c98a5e'];
+ const DGL={m:['#86b59b','#518a6e','#2f5d4a','#224a39','#437a60','#15332a','#bfe0ca','#e6d3a5','#a5874f','#cda660','#e0c386','#96703a','#6e4f25'],
+  a:['#93a7c2','#5c7496','#394d6b','#27374f','#4c6385','#1a263a','#cfdcec','#e8d5ab','#a5874f','#c9a55e','#b0545c','#6d2a33','#4a1920'],
+  d:['#93c9bf','#529c94','#2f7571','#205350','#468c84','#174240','#d2eee6','#f7e8c8','#c08a4a','#e38d40','#f4b765','#c4652e','#94431b'],
+  p:['#aeeadd','#5ecbba','#36a697','#1f7268','#4dbdab','#1a6459','#e8fff8','#fff4d2','#d9a62e','#f7c948','#ffe58f','#e6ac30','#b77d14']};
+ const DGX=new RegExp(DGC.join('|'),'g');
+ {const d0=dragonSVG;dragonSVG=function(){const h=d0.apply(this,arguments),L=DGL[mode()];return L?h.replace(DGX,c=>L[DGC.indexOf(c)]):h}}
  window.emberSVG=se=>dragonSVG(se,0,'');
- /* Leonore keeps the first, purple dragon (SHELF.dragon) on her shelf, in the mood picker and in the reading scenes */
- const OLDD=window.SHELF&&SHELF.dragon==='classic';
+ /* Leonore keeps the first, purple dragon  on her shelf, in the mood picker and in the reading scenes */
+ const OLDD=window.SHELF&&SHELF.who==='leonore';
  if(OLDD)window.emberSVG=()=>{const d=document.querySelector('#dragon svg');return d?d.outerHTML.replace('<g class="hd">','<g class="hd" >'):''};
  if(OLDD){const st=document.createElement('style');st.textContent=':is(.mddr,.mem) :is(.fire,.puff,.hearts,.spark,.zz,.dust){opacity:0}:is(.mddr,.mem) .lid{transform-origin:80px 52.8px;transform:scaleY(0);transition:transform .12s}.mem.bl .lid,.mem.zzz .lid{transform:scaleY(1)}.mem.luv .hearts,.mem.zzz .zz{opacity:1}';document.head.appendChild(st)}
  {const r0=renderDragon;renderDragon=function(){if(!isMoody()||OLDD){r0();dragonEyesLoop();return}const el=$('#dragon');if(!el)return;const yc=yearCount(new Date().getFullYear()),n=Math.max(5,Math.min(46,4+Math.round(Math.sqrt(yc.total)*2.6)));el.dataset.mood=dragonMood();
