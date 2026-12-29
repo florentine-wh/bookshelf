@@ -104,7 +104,7 @@ function framesSave(){if(!fdraft)return;const f={id:fdraft.id,sc:fdraft.sc,st:fd
  const clamp=z=>Math.min(MAX,Math.max(MIN,z));
  const lbl=z=>{const l=$('#zlbl');if(l)l.textContent=Math.round(z*100)+'%'};
  const fitH=()=>{sh.style.marginBottom=Z===1?'':((Z-1)*sh.offsetHeight)+'px'};
- const apply=()=>{sh.style.zoom='';if(Z===1){sh.style.width='';sh.style.transform='';sh.style.transformOrigin=''}else{sh.style.width=`calc(100% / ${Z})`;sh.style.transformOrigin='0 0';sh.style.transform=`scale(${Z})`}fitH()};
+ const apply=()=>{sh.style.zoom='';sh.style.setProperty('--z',Z);if(Z===1){sh.style.width='';sh.style.transform='';sh.style.transformOrigin=''}else{sh.style.width=`calc(100% / ${Z})`;sh.style.transformOrigin='0 0';sh.style.transform=`scale(${Z})`}fitH()};
  try{new ResizeObserver(fitH).observe(sh)}catch(e){}
  const origin=y=>{cs.style.transformOrigin=`50% ${y-cs.getBoundingClientRect().top}px`};
  const preview=(s,anim)=>{pend=s;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;cs.style.transition=anim?'transform .18s ease-out':'none';cs.style.transform=pend===1?'':`scale(${pend})`})};
