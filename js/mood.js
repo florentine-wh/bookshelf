@@ -27,7 +27,7 @@ function mdSheet(m){const P=mdPool();if(m!==undefined){if(m!==mdMood)mdSeen=new 
  const dr=$('#dragon svg');const html=`<button class="close" data-act="close" aria-label="Close">×</button><div class="mdhead"><span class="mddr" aria-hidden="true">${dr?dr.outerHTML:''}</span><h2>What are you in the mood for?</h2></div>
  ${chips.length?`<div class="mdchips" role="group" aria-label="Mood">${chips.map(([k,l,n])=>`<button type="button" class="chip" data-mood="${k}" aria-pressed="${k===mdMood}">${l}${k==='any'?'':` <small>${n}</small>`}</button>`).join('')}</div>${body}`:'<p class="fmsg">Your To read pile is empty, so there\u2019s nothing to guard. Log a book first.</p>'}`;
  if($('.mdhead')&&!$('#sheet').hidden)$('#panel').innerHTML=html;else open(html)}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-mood],[data-mdstart],[data-mdopen],[data-mdgo]');if(!t)return;const D=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mood]:not(#dragon),[data-mdstart],[data-mdopen],[data-mdgo]');if(!t)return;const D=t.dataset;
  if(D.mdgo!==undefined){try{sleepDragon()}catch(x){}mdMood='';mdSeen=new Set();mdSheet();$('#panel').scrollTop=0;return}
  if(D.mood){mdSheet(D.mood);const s=$('.mdsay');if(s)s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});return}
  const b=find(D.mdstart||D.mdopen);if(!b)return;if(D.mdstart){setStatus(b,'reading');persist();shut();render();const n=$('#now');if(n)n.scrollIntoView({behavior:'smooth',block:'center'})}else detail(b)});
