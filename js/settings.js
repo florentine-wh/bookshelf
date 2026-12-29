@@ -3,6 +3,7 @@
    To add a setting later: SETTINGS.add('look'|'shelf'|'backup', element) */
 {const q=s=>document.querySelector(s),head=q('header.band'),foot=q('.foot');
  if(head&&foot){
+ {const old=q('.sprig');if(old)old.remove()}
  const btn=document.createElement('button');btn.type='button';btn.id='setbtn';btn.className='setbtn';btn.setAttribute('aria-label','Settings');btn.setAttribute('aria-haspopup','dialog');
  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 3h3.2l.5 2.6 1.9 1.1 2.5-.9 1.6 2.8-2 1.7v2.200l2 1.700-1.600 2.800-2.500-.900-1.900 1.100-.500 2.600h-3.200l-.500-2.600L8 16.100l-2.500.900-1.600-2.800 2-1.700v-2.200l-2-1.700 1.600-2.800 2.500.900 1.900-1.100z" transform="translate(0 .600)"/><circle cx="12" cy="12" r="2.900"/></svg>';
  head.appendChild(btn);
@@ -38,6 +39,8 @@
  {const s0=shut;shut=function(){s0.apply(this,arguments);if(!sh.hidden)document.body.style.overflow='hidden'}}
  const css=document.createElement('style');css.textContent=`
 html .sheet{z-index:8}
+/* books lying down never get longer than the shelf, also when zoomed in */
+.t-moody #shelves .cell.stack{max-width:calc(100% - 8px)}.t-moody #shelves .bk.flat.m{max-width:100%}
 html:has(#setsheet:not([hidden])) body{overflow:hidden!important}.setp{overscroll-behavior:contain}
 /* on a phone the soft blur behind the clock reaches about 40px below it, so the title starts under that */
 header.band{position:relative;--ht:max(20px,min(50px,env(safe-area-inset-top,0px)));padding-top:var(--ht)}header.band h1{margin-right:50px}
