@@ -37,9 +37,11 @@
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden&&main.hidden&&!q('.rcov'))close()});
  {const s0=shut;shut=function(){s0.apply(this,arguments);if(!sh.hidden)document.body.style.overflow='hidden'}}
  const css=document.createElement('style');css.textContent=`
+html .sheet{z-index:8}
 html:has(#setsheet:not([hidden])) body{overflow:hidden!important}.setp{overscroll-behavior:contain}
-header.band{position:relative}header.band h1{margin-right:46px}
-.setbtn{position:absolute;top:10px;right:max(4vw,16px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* on a phone the soft blur behind the clock reaches about 40px below it, so the title starts under that */
+header.band{position:relative;--ht:max(20px,min(50px,env(safe-area-inset-top,0px)));padding-top:var(--ht)}header.band h1{margin-right:50px}
+.setbtn{position:absolute;top:calc(var(--ht) - 6px);right:max(4vw,16px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .setbtn svg{width:23px;height:23px;transition:transform .4s}.setbtn:active svg{transform:rotate(45deg)}.setbtn:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
 html[data-skin=acad] .setbtn{border-radius:8px;border-color:#8a6a3f}html[data-skin=pop] .setbtn{border-width:2.5px;box-shadow:2px 2px 0 #26233a}
 .setp h3{margin:18px 4px 7px;font-size:14px;font-weight:700;color:var(--soft)}.setp h2+h3{margin-top:12px}
@@ -53,3 +55,14 @@ html[data-skin=acad] .setbtn{border-radius:8px;border-color:#8a6a3f}html[data-sk
 .setm{margin-top:18px}.setm summary{padding:13px 14px;font-weight:600;cursor:pointer;min-height:50px}.setm ul{list-style:none;margin:0;padding:0 14px 10px}
 .setm li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}.setm li svg{flex:none;width:24px;height:24px;color:var(--ochre)}.setm b{display:block}
 .setv{display:flex;justify-content:space-between;gap:12px;margin:16px 4px 0;font-size:13px;color:var(--soft)}.setv .appver{margin:0;opacity:1;font-size:13px}`;document.head.appendChild(css)}}
+
+/* ---- the ivy grows out of a little pot on the left corner of the bookcase, next to the whisky ---- */
+window.IVYPOT=x0=>{const m=(window.render&&render._m)||'m',L=MD.ivyLeaf,K='#0c0907',S=`stroke="${K}" stroke-width="1.2" stroke-linejoin="round"`;
+ const [b,r,o,band]={m:['#2f4a3e','#3d5d4e','#c9a55e','M-9.6 -13q9.6 4 19.2 0'],a:['#5a1f26','#70303a','#c9a55e','M-9.6 -13q9.6 4 19.2 0'],c:['#c47b52','#d59068','#f6ecd6','M-9.4 -13l3.1 4 3.1-4 3.2 4 3.2-4 3.1 4 3.1-4'],d:['#d9962f','#e6ab4c','#1f4a4b','M-9.6 -14.500h19.2M-8.8 -8.500h17.6'],p:['#3f5fb5','#5b7bd0','#f7c948','M-7 -12.500h.01M0 -12.500h.01M7 -12.500h.01M-3.500 -7h.01M3.500 -7h.01']}[m]||[];
+ const C=['#203a24','#2f5532','#35603a','#4a7a48'],x=30,y=-33;
+ return `<g class="ivypot"><path d="M${x-2} ${y-20}C${x-6} ${y-33} ${x0+1} ${y-34} ${x0-.5} ${y-17}C${x0-2} ${y-6} ${x0+1} ${y+16} ${x0} 1" stroke="#2a2014" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+ <path d="M${x+2} ${y-20}q5 -13 11 -13M${x} ${y-20}q-1 -14 4 -21" stroke="#4a3b28" stroke-width="1.2" fill="none"/>
+ ${[[x-9,y-27,.62,-50,1],[x-1,y-33,.66,-14,2],[x+4,y-40,.6,12,3],[x+8,y-29,.6,38,0],[x+13,y-32,.55,70,2],[x+1,y-24,.62,4,1],[x-6,y-22,.5,-80,0],[x+9,y-21,.5,95,3]].map(([a,c,s,g,i])=>L(a,c,s,g,C[i])).join('')}
+ <g transform="translate(${x} ${y})"><path d="M-12 0h24l-1.500 -3h-21z" fill="${r}" ${S}/><path d="M-10.500 -18h21l-3 16h-15z" fill="${b}" ${S}/><path d="M5 -17h4.500l-2.600 14h-3.400z" fill="#000" opacity=".18"/><path d="${band}" stroke="${o}" stroke-width="${m==='p'?3:1.5}" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="-12.500" y="-22" width="25" height="5.500" rx="1.500" fill="${r}" ${S}/><path d="M-10 -20h8" stroke="#fff" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/></g>
+ ${[[x0-2,y-10,.55,-70,1],[x0+2,y+3,.42,80,2],[x0-2,y+12,.62,-85,0],[x0+1.5,y+22,.4,95,3]].map(([a,c,s,g,i])=>L(a,c,s,g,C[i])).join('')}</g>`};
+{const st=document.createElement('style');st.textContent='@media(max-width:600px){.cabinet{left:36px!important}}';document.head.appendChild(st);try{ivy()}catch(e){}}
