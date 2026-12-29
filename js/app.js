@@ -94,6 +94,7 @@ function render(){if(window._boot)return;lights();setTitle();const lb=state.last
   const h=hash(b.id);if(plain&&h%53===0&&b.st!=='reading'){const n=2;const grp=[b];while(grp.length<n&&L[i+grp.length]&&gOf(L[i+grp.length])===g&&L[i+grp.length].st!=='reading'&&!at.has(i+grp.length))grp.push(L[i+grp.length]);
    if(grp.length>1){out+=`<div class="cell stack">${grp.map(flat).join('')}</div>`;i+=grp.length-1;continue}}
   out+=spine(b)}
+ if(window.MINE)out=MINE.html(out);
  {const sh=$('#shelves'),k=curSeason()+'|'+(render._m||'')+'|'+ui.s+'|'+out;window._same=sh._k===k&&!!sh.firstElementChild;sh._k=k}
  if(!window._same)$('#shelves').innerHTML=out||(ui.s==='want'?`<p class="empty">Your wishlist is empty. Add books with "+ Log a book" and choose Wishlist, or import your Amazon list with "Sync from Amazon".</p>`:`<p class="empty">No books here yet. Try another filter, or log one.</p>`);if(!window._same)fit();ivy();renderDragon()}
 function fit(){const over=()=>[...document.querySelectorAll('#shelves .bk:not(.flat) .tt')].filter(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1);
