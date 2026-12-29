@@ -221,7 +221,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('.scene [data-fra
 const MBMOOD=pc=>pc>=100?'The end':pc>=85?'The last chapters':pc>=60?'The plot thickens':pc>=45?'Halfway there':pc>=15?'Settling in':pc>0?'Just getting started':'Page one';
 const mbStack=(n,side)=>{let s=[];for(let i=1;i<=n;i++)s.push(`${side*i*1.6}px ${i*.9}px 0 0 ${i%2?'#e6dcc3':'#cbbf9f'}`);s.push(`${side*(n*1.6+1.2)}px ${n*.9+1}px 0 0 #0c0907`,`${side*6}px 14px 26px rgba(0,0,0,.55)`);return s.join(',')};
 function mBookOpen(b){if($('#mbk'))return;const [col,ink]=mcol(b);const [g1,g2]=subgenres(b);const o=g2||g1;const pc0=b.pc||0;let pc=pc0;
- const owner=(state.owner||'Florentine').split(' ')[0];
+ const owner=(state.owner||'Me').split(' ')[0];
  const el=document.createElement('div');el.className='mbk';el.id='mbk';el.setAttribute('role','dialog');el.setAttribute('aria-label',b.t);
  el.innerHTML=`<div class="mbk-dim" data-mbk="close"></div><div class="mbk-wrap"><div class="mbk-book">
  <div class="mbk-pg" id="mbkpg"><div class="mbk-main"><p class="mbk-kick" id="mbkk">${MBMOOD(pc)}</p><div class="mbk-pc"><b id="mbkpc">${pc}</b><span>%</span></div><p class="mbk-lab" id="mbklab">${esc(b.fm==='audio'&&b.len?progLabel(b,pc):'of the way through')}</p>
